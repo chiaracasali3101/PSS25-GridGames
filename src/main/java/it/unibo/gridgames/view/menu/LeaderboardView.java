@@ -13,10 +13,11 @@ import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import it.unibo.gridgames.model.score.GameType;
-import it.unibo.gridgames.model.score.ScoreStats;
 import java.util.Map;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -37,8 +38,12 @@ public final class LeaderboardView extends BorderPane {
     private static final int CHART_MAX_HEIGHT = 240;
     private static final DateTimeFormatter CHART_DATE_FORMAT =
         DateTimeFormatter.ofPattern("dd/MM HH:mm");
-    private static final double CHARTS_SPACING = 10.0;
     private final Map<GameType, LineChart<String, Number>> gameCharts = new EnumMap<>(GameType.class);
+    private final ToggleGroup gameGroup = new ToggleGroup();
+    private final Label averageLabel = new Label("Media punteggi: -");
+    private LineChart<String, Number> scoreChart;
+    private List<GameRecordImpl> allRecords = List.of();
+    private GameType selectedGame = GameType.GAME_2048;
 
     /**
      * Constructs a new LeaderboardView instance and initializes the UI components.
@@ -52,11 +57,8 @@ public final class LeaderboardView extends BorderPane {
         this.titleLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #333333;");
         this.scoreListView.setMaxWidth(Double.MAX_VALUE);
         this.scoreListView.setMaxHeight(Double.MAX_VALUE);
-
         final VBox topBox = new VBox(TOP_BOX_SPACING);
         topBox.setAlignment(Pos.CENTER);
-        topBox.getChildren().add(this.btnBack);
-        topBox.getChildren().add(this.titleLabel);
         VBox.setMargin(this.btnBack, new Insets(UIConstants.BUTTON_BACK.getValue()));
         topBox.setAlignment(Pos.CENTER);
 
@@ -72,26 +74,45 @@ public final class LeaderboardView extends BorderPane {
             LIST_HORIZONTAL_MARGIN
         ));
         
-        final HBox chartsBox = new HBox(CHARTS_SPACING);
-        chartsBox.setAlignment(Pos.CENTER);
+        final HBox buttonsBox = new HBox(15);
+        buttonsBox.setAlignment(Pos.CENTER);
+
         for (final GameType type : GameType.values()) {
-            final CategoryAxis xAxis = new CategoryAxis();
-            xAxis.setLabel("Data");
-            final NumberAxis yAxis = new NumberAxis();
-            yAxis.setLabel("Punteggio");
+            final ToggleButton btn = new ToggleButton(type.name());
+            btn.setToggleGroup(this.gameGroup);
+            btn.setPrefWidth(150);
+            btn.setPrefHeight(38);
+            this.updateButtonStyle(btn, type == this.selectedGame);
+            if (type == this.selectedGame) {
+                btn.setSelected(true);
+            }
 
-            final LineChart<String, Number> chart = new LineChart<>(xAxis, yAxis);
-            chart.setTitle(type.name());
-            chart.setLegendVisible(false);
-            chart.setAnimated(false);
-            chart.setMaxHeight(CHART_MAX_HEIGHT);
-            HBox.setHgrow(chart, Priority.ALWAYS);
-
-            this.gameCharts.put(type, chart);
-            chartsBox.getChildren().add(chart);
+            btn.setOnAction(e -> {
+                if (btn.isSelected()) {
+                    this.selectedGame = type;
+                    this.refreshButtonStyle();
+                    this.updateViewSelectedGame();
+                }
+                else {
+                    btn.setSelected(true);
+                }
+            });    
+            buttonsBox.getChildren().add(btn);
         }
 
-        final VBox centerBox = new VBox(TOP_BOX_SPACING, this.scoreListView, chartsBox);
+        topBox.getChildren().addAll(this.btnBack, this.titleLabel, buttonsBox);
+
+        final CategoryAxis xAxis = new CategoryAxis();
+        xAxis.setLabel("Data");
+        final NumberAxis yAxis = new NumberAxis();
+        yAxis.setLabel("Punteggio");
+
+        this.scoreChart = new LineChart<>(xAxis, yAxis);
+        this.scoreChart.setLegendVisible(false);
+        this.scoreChart.setAnimated(false);
+        this.scoreChart.setMaxHeight(CHART_MAX_HEIGHT);
+
+        final VBox centerBox = new VBox(TOP_BOX_SPACING, this.averageLabel, this.scoreListView, this.scoreChart);
         VBox.setVgrow(this.scoreListView, Priority.ALWAYS);
         BorderPane.setMargin(centerBox, new Insets(
             LIST_VERTICAL_MARGIN,
@@ -100,6 +121,64 @@ public final class LeaderboardView extends BorderPane {
             LIST_HORIZONTAL_MARGIN
         ));
         this.setCenter(centerBox);
+    }
+
+    private void updateButtonStyle(ToggleButton btn, final boolean isSelected) {
+        if(isSelected) {
+            btn.setStyle("-fx-background-color: darkorange; -fx-text-fill: white; -fx-font-weight: bold;");
+        } else {
+            btn.setStyle("-fx-background-color: #e0e0e0; -fx-text-fill: #333333;");
+        }
+    }
+
+    private void refreshButtonStyle() {
+       for (final var toggle : this.gameGroup.getToggles()) {
+            if (toggle instanceof ToggleButton btn) {
+                this.updateButtonStyle(btn, btn.isSelected());
+            }
+       }
+    }
+
+    private void updateViewSelectedGame() {
+      final List<GameRecordImpl> gameRecords = this.allRecords.stream()
+        .filter(r -> r.getGameType() == this.selectedGame)
+        .toList();
+
+        //Media 
+        final double avg = gameRecords.stream()
+            .mapToInt(GameRecordImpl::getScore)
+            .average()
+            .orElse(0.0);
+        this.averageLabel.setText(String.format("Media punteggi:%.2f pt", avg));
+
+        //Lista ordinata
+        this.scoreListView.getItems().clear();
+        final Comparator<GameRecordImpl> scoreComparator = this.selectedGame == GameType.PUZZLE_15
+            ? Comparator.comparingInt(GameRecordImpl::getScore)
+            : Comparator.comparingInt(GameRecordImpl::getScore).reversed();
+        
+            final List<GameRecordImpl> sorted = gameRecords.stream()
+            .sorted(scoreComparator)
+            .toList();
+    
+        int rank = 1;
+        for (final GameRecordImpl record : sorted) {
+            this.scoreListView.getItems().add(String.format("#%d - %d pt (%s, %d mosse)",
+                rank++,
+                record.getScore(),
+                record.getDateTime().toLocalDate(),
+                record.getMoves()));
+        }
+
+        //Grafico
+        this.scoreChart.getData().clear();
+        this.scoreChart.setTitle(this.selectedGame.name());
+        final XYChart.Series<String, Number> series = new XYChart.Series<>();
+        gameRecords.stream()
+            .sorted(Comparator.comparing(GameRecordImpl::getDateTime))
+            .forEach(r -> series.getData().add(
+                new XYChart.Data<>(r.getDateTime().format(CHART_DATE_FORMAT), r.getScore())));
+        this.scoreChart.getData().add(series);
     }
 
     /**
@@ -126,48 +205,9 @@ public final class LeaderboardView extends BorderPane {
      * @param scores the list of records to show
      */
     public void updateScores(final List<GameRecordImpl> scores) {
-        this.scoreListView.getItems().clear();
-
-        if (scores.isEmpty()) {
-            this.scoreListView.getItems().add("Nessun punteggio registrato.");
-            return;
-        }
-
-        int rank = 1;
-        GameType lastGame = null;
-
-        final Map<GameType, Double> averages = ScoreStats.calculateAverage(scores);
-        for (final GameRecordImpl record : scores) {
-            if (lastGame != record.getGameType()) {
-                if (lastGame != null) {
-                    this.scoreListView.getItems().add(""); 
-                }
-                final GameType currentGame = record.getGameType();
-                final double avg = averages.getOrDefault(currentGame, 0.0);
-
-                this.scoreListView.getItems().add("=== " + currentGame.name() + " ===");
-                this.scoreListView.getItems().add(String.format("   Media punteggi: %.2f pt", avg));
-                this.scoreListView.getItems().add("----------------------------------------");
-                rank = 1;
-                lastGame = record.getGameType();
-            }
-
-            final String formattedDate = record.getDateTime().toLocalDate().toString();
-            final String labelText = String.format("  #%d - %d pt (%s, %d mosse)",
-                rank,
-                record.getScore(),
-                formattedDate,
-                record.getMoves()
-            );
-
-            this.scoreListView.getItems().add(labelText);
-            rank++;
-        }
-
-        if (this.statsLabel != null) {
-                ((javafx.scene.control.Labeled) this.statsLabel).setText("");
-            }
-        }
+        this.allRecords = List.copyOf(scores);
+        this.updateViewSelectedGame();
+    }
 
         /**
      * Updates the score trend line charts for all game types using the given records.
@@ -175,20 +215,7 @@ public final class LeaderboardView extends BorderPane {
      * @param records the complete list of game records
      */
     public void updateAllCharts(final List<GameRecordImpl> records) {
-        for (final GameType type : GameType.values()) {
-            final LineChart<String, Number> chart = this.gameCharts.get(type);
-            chart.getData().clear();
-
-            final XYChart.Series<String, Number> series = new XYChart.Series<>();
-            records.stream()
-                .filter(record -> record.getGameType() == type)
-                .sorted(Comparator.comparing(GameRecordImpl::getDateTime))
-                .forEach(record -> {
-                    final String label = record.getDateTime().format(CHART_DATE_FORMAT);
-                    series.getData().add(new XYChart.Data<>(label, record.getScore()));
-                });
-
-            chart.getData().add(series);
-        }
+        this.allRecords = List.copyOf(records); 
+        this.updateViewSelectedGame();
     }
 }
