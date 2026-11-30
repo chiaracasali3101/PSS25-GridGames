@@ -8,7 +8,8 @@ import java.util.function.Consumer;
 /**
  * The screen of the Game of Fifteen, as seen by its controller.
  *
- * <p>The view shows what it is told and reports the user input, without taking game decisions.
+ * <p>The view shows what it is told and reports the user input and the closing of the window,
+ * without taking game decisions.
  * All the methods must be called on the thread of the graphical toolkit.
  */
 public interface FifteenView {
