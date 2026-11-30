@@ -534,6 +534,27 @@ class FifteenControllerTest {
         assertEquals(0, this.view.invalidNames, "Il nome non deve essere segnalato come non valido");
     }
 
+    /**
+     * Tests that closing the window of the application stops the timer of the game.
+     */
+    @Test
+    void closingTheWindowStopsTheTimer() {
+        this.controller.start();
+        this.view.closeWindow();
+        assertFalse(this.timer.isRunning(), TIMER_STOPPED);
+        assertEquals(0, this.backCalls, "Chiudere la finestra non deve tornare al menu");
+    }
+
+    /**
+     * Tests that closing the window before starting a game does not show the game screen.
+     */
+    @Test
+    void closingTheWindowBeforeStartingIsHarmless() {
+        this.view.closeWindow();
+        assertFalse(this.timer.isRunning(), TIMER_STOPPED);
+        assertEquals(0, this.view.showCalls, "La schermata del gioco non deve essere mostrata");
+    }
+
     // avvia una partita e la vince con una mossa
     private void winGame(final Duration played) {
         this.controller.start();
@@ -686,6 +707,7 @@ class FifteenControllerTest {
         private Consumer<Direction> onDirection = direction -> { };
         private Runnable onNewGame = () -> { };
         private Runnable onBack = () -> { };
+        private Runnable onWindowClosed = () -> { };
 
         void selectTile(final int row, final int column) {
             this.onTile.accept(row, column);
@@ -705,6 +727,11 @@ class FifteenControllerTest {
 
         void enterName(final String name) {
             this.onName.accept(name);
+        }
+
+        // simula la chiusura della finestra con la X
+        void closeWindow() {
+            this.onWindowClosed.run();
         }
 
         @Override
@@ -773,6 +800,11 @@ class FifteenControllerTest {
         @Override
         public void onBackSelected(final Runnable listener) {
             this.onBack = listener;
+        }
+
+        @Override
+        public void onWindowClosed(final Runnable listener) {
+            this.onWindowClosed = listener;
         }
     }
 }
