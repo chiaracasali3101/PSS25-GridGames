@@ -2,6 +2,7 @@ package it.unibo.gridgames.view.fifteen;
 
 import it.unibo.gridgames.model.fifteen.Direction;
 import it.unibo.gridgames.model.fifteen.FifteenBoard;
+import it.unibo.gridgames.view.UIConstants;
 import java.time.Duration;
 import java.util.Locale;
 import java.util.Map;
@@ -31,9 +32,6 @@ import javafx.stage.WindowEvent;
  */
 public final class FifteenViewImpl extends BorderPane implements FifteenView {
 
-    private static final double TILE_SIZE = 60;
-    private static final double SPACING = 5;
-    private static final double MARGIN = 10;
     private static final int SECONDS_PER_MINUTE = 60;
     // stesso arancione dei bottoni del menu
     private static final String BUTTON_STYLE =
@@ -184,7 +182,7 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
         final Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
         final HBox counters = new HBox(this.moves, gap, this.time);
-        counters.setPadding(new Insets(MARGIN));
+        counters.setPadding(new Insets(UIConstants.GRID_SIZE.getValue()));
         return counters;
     }
 
@@ -192,8 +190,8 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
     private GridPane createBoard() {
         final GridPane board = new GridPane();
         board.setAlignment(Pos.CENTER);
-        board.setHgap(SPACING);
-        board.setVgap(SPACING);
+        board.setHgap(UIConstants.TILE_SPACING.getValue());
+        board.setVgap(UIConstants.TILE_SPACING.getValue());
         for (int row = 0; row < FifteenBoard.SIZE; row++) {
             for (int column = 0; column < FifteenBoard.SIZE; column++) {
                 this.tiles[row][column] = createTile(row, column);
@@ -206,8 +204,8 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
     private Button createTile(final int row, final int column) {
         final Button tile = createButton("", () -> this.tileListener.accept(row, column));
         tile.setStyle(TILE_STYLE);
-        tile.setMinSize(TILE_SIZE, TILE_SIZE);
-        tile.setMaxSize(TILE_SIZE, TILE_SIZE);
+        tile.setMinSize(UIConstants.TILE_SIZE.getValue(), UIConstants.TILE_SIZE.getValue());
+        tile.setMaxSize(UIConstants.TILE_SIZE.getValue(), UIConstants.TILE_SIZE.getValue());
         return tile;
     }
 
@@ -220,9 +218,9 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
             gap,
             createButton("Nuova partita", this::notifyNewGame)
         );
-        final VBox footer = new VBox(SPACING, this.message, buttons);
+        final VBox footer = new VBox(UIConstants.TILE_SPACING.getValue(), this.message, buttons);
         footer.setAlignment(Pos.CENTER);
-        footer.setPadding(new Insets(MARGIN));
+        footer.setPadding(new Insets(UIConstants.GRID_SIZE.getValue()));
         return footer;
     }
 
