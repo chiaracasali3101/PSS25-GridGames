@@ -101,4 +101,13 @@ public interface FifteenView {
      * @param listener the action
      */
     void onBackSelected(Runnable listener);
+
+    /**
+     * Sets the action called when the window of the application is closed.
+     *
+     * @param listener the action
+     */
+
+    // serve al controller per fermare il cronometro quando si chiude l'applicazione
+    void onWindowClosed(Runnable listener);
 }

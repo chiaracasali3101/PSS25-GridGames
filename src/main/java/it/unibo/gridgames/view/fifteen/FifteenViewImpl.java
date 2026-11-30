@@ -23,6 +23,8 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.stage.Window;
+import javafx.stage.WindowEvent;
 
 /**
  * JavaFX implementation of {@link FifteenView}.
@@ -56,6 +58,7 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
     private Consumer<Direction> directionListener = direction -> { };
     private Runnable newGameListener = () -> { };
     private Runnable backListener = () -> { };
+    private Runnable windowClosedListener = () -> { };
 
     /**
      * Creates the screen, without showing it.
@@ -75,6 +78,9 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
         this.setBottom(createFooter());
         this.setFocusTraversable(true);
         this.setOnKeyPressed(this::handleKey);
+        // la finestra arriva solo dopo stage.setScene, quindi controllo anche quando viene assegnata
+        watchWindow(scene.getWindow());
+        scene.windowProperty().addListener((property, oldWindow, newWindow) -> watchWindow(newWindow));
     }
 
     @Override
@@ -166,6 +172,11 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
         this.backListener = listener;
     }
 
+    @Override
+    public void onWindowClosed(final Runnable listener) {
+        this.windowClosedListener = listener;
+    }
+
     // mosse a sinistra e tempo a destra
     private HBox createCounters() {
         this.moves.setStyle(COUNTER_STYLE);
@@ -230,6 +241,17 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
 
     private void notifyNewGame() {
         this.newGameListener.run();
+    }
+
+    // uso addEventHandler e non setOnHidden, così non cancello i gestori messi dagli altri
+    private void watchWindow(final Window window) {
+        if (window != null) {
+            window.addEventHandler(WindowEvent.WINDOW_HIDDEN, event -> notifyWindowClosed());
+        }
+    }
+
+    private void notifyWindowClosed() {
+        this.windowClosedListener.run();
     }
 
     // se il tasto è una freccia avvisa il controller

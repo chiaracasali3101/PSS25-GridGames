@@ -94,6 +94,8 @@ public final class FifteenControllerImpl implements FifteenController {
             this.timer.reset();
             onBack.run();
         });
+        // chiusura della finestra: fermo il cronometro, così termina anche il suo thread
+        this.view.onWindowClosed(this.timer::stop);
         this.timer.onTick(elapsed -> this.uiExecutor.execute(this::showRunningTime));
     }
 
