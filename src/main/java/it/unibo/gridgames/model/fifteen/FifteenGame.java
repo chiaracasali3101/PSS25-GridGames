@@ -3,6 +3,8 @@ package it.unibo.gridgames.model.fifteen;
 /**
  * A game of Fifteen, from the shuffled board to the victory.
  */
+
+// interfaccia della partita, usata dal controller
 public interface FifteenGame {
 
     /**

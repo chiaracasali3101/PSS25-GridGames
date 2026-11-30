@@ -23,12 +23,13 @@ public final class FifteenShufflerImpl implements FifteenShuffler {
         if (random == null) {
             throw new IllegalArgumentException("The generator must not be null");
         }
-        this.random = random;
+        this.random = random; // passato da fuori, così nei test posso usare un seed fisso
     }
 
     @Override
     public FifteenBoard shuffle() {
         FifteenBoard board;
+        // se per caso esce già ordinata ne genero un'altra
         do {
             board = randomSolvableBoard();
         } while (board.isSolved());
@@ -41,7 +42,7 @@ public final class FifteenShufflerImpl implements FifteenShuffler {
         if (board.isSolvable()) {
             return board;
         }
-        // Swapping two tiles flips the parity, which makes the layout solvable.
+        // scambiando due tessere la parità cambia e la griglia diventa risolvibile
         final int[] tiles = IntStream.range(0, CELLS)
             .filter(cell -> cells[cell] != FifteenBoard.EMPTY)
             .limit(2)
@@ -50,6 +51,7 @@ public final class FifteenShufflerImpl implements FifteenShuffler {
         return toBoard(cells);
     }
 
+    // mescolamento di Fisher-Yates
     private int[] randomPermutation() {
         final int[] cells = Arrays.stream(new FifteenBoardImpl().getTiles())
             .flatMapToInt(Arrays::stream)
@@ -60,6 +62,7 @@ public final class FifteenShufflerImpl implements FifteenShuffler {
         return cells;
     }
 
+    // trasforma l'array di 16 caselle in una griglia 4x4
     private static FifteenBoard toBoard(final int[] cells) {
         return new FifteenBoardImpl(IntStream.range(0, FifteenBoard.SIZE)
             .mapToObj(row -> Arrays.copyOfRange(cells, row * FifteenBoard.SIZE, (row + 1) * FifteenBoard.SIZE))

@@ -58,6 +58,8 @@ public interface FifteenView {
      *
      * @param listener the action called at most once, which receives the name entered
      */
+
+    // finestra per inserire il nome a fine partita
     void askPlayerName(Consumer<String> listener);
 
     /**
@@ -69,6 +71,8 @@ public interface FifteenView {
      * Tells the user that the result could not be saved.
      */
     void showSaveError();
+
+    // metodi per collegare i comandi dell'utente al controller
 
     /**
      * Sets the action called when the user selects a tile.

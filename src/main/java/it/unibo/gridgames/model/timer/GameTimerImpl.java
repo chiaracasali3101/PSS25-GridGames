@@ -21,7 +21,7 @@ public final class GameTimerImpl implements GameTimer {
     private final Duration tickPeriod;
     private Consumer<Duration> tickListener = elapsed -> { };
     private State state = State.STOPPED;
-    private long accumulatedNanos;
+    private long accumulatedNanos; // tempo accumulato prima dell'ultima pausa
     private long runningSince;
     private Thread tickThread;
 
@@ -46,6 +46,7 @@ public final class GameTimerImpl implements GameTimer {
         if (tickPeriod == null || tickPeriod.isZero() || tickPeriod.isNegative()) {
             throw new IllegalArgumentException("The tick period must be positive");
         }
+        //l'orologio è passato da fuori così nei test posso usarne uno finto
         this.clock = clock;
         this.tickPeriod = tickPeriod;
     }
@@ -97,6 +98,7 @@ public final class GameTimerImpl implements GameTimer {
         }
     }
 
+    // se sta andando aggiungo il tempo passato dall'ultima partenza
     @Override
     public Duration getElapsed() {
         synchronized (this.lock) {
@@ -123,14 +125,16 @@ public final class GameTimerImpl implements GameTimer {
         }
     }
 
+    // fa partire il cronometro e il thread dei tick
     private void run() {
         this.state = State.RUNNING;
         this.runningSince = this.clock.getAsLong();
         this.tickThread = new Thread(this::tickLoop, TICK_THREAD_NAME);
-        this.tickThread.setDaemon(true);
+        this.tickThread.setDaemon(true); // non blocca la chiusura dell'applicazione
         this.tickThread.start();
     }
 
+    // salva il tempo fatto finora e ferma il thread
     private void suspend() {
         this.accumulatedNanos += this.clock.getAsLong() - this.runningSince;
         this.tickThread.interrupt();
@@ -143,7 +147,7 @@ public final class GameTimerImpl implements GameTimer {
                 Thread.sleep(this.tickPeriod);
                 notifyTick();
             } catch (final InterruptedException e) {
-                // Restoring the flag is what makes the loop end.
+                // rimetto il flag di interruzione, così il ciclo finisce
                 Thread.currentThread().interrupt();
             }
         }
@@ -153,17 +157,18 @@ public final class GameTimerImpl implements GameTimer {
         final Consumer<Duration> currentListener;
         final Duration elapsed;
         synchronized (this.lock) {
-            // A thread woken up just before being interrupted must not notify anymore.
+            // un thread che si sveglia appena prima di essere interrotto non deve più avvisare
             if (!Thread.currentThread().equals(this.tickThread)) {
                 return;
             }
             currentListener = this.tickListener;
             elapsed = getElapsed();
         }
-        // Outside the lock, so that a slow listener cannot block the callers of the timer.
+        // fuori dal lock, così un listener lento non blocca chi usa il cronometro
         currentListener.accept(elapsed);
     }
 
+    // stati possibili del cronometro
     private enum State {
         STOPPED, RUNNING, PAUSED
     }

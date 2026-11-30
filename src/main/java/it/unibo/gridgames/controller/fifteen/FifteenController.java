@@ -9,5 +9,7 @@ public interface FifteenController {
     /**
      * Shows the game screen and starts a new game.
      */
+
+    // chiamato dal menu quando si preme "Gioco del 15"
     void start();
 }
