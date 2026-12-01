@@ -31,10 +31,13 @@ import javafx.stage.WindowEvent;
 public final class FifteenViewImpl extends BorderPane implements FifteenView {
 
     private static final int SECONDS_PER_MINUTE = 60;
-    // stesso arancione dei bottoni del menu
+    // stesso stile dei bottoni di Sudoku e 2048, comune a tutte le schermate
     private static final String BUTTON_STYLE =
-        "-fx-background-color: #e67e22; -fx-text-fill: white; -fx-background-radius: 8;";
-    private static final String TILE_STYLE = BUTTON_STYLE + " -fx-font-size: 20; -fx-font-weight: bold;";
+        "-fx-background-color: darkorange; -fx-text-fill: white; -fx-font-weight: bold;";
+    // le tessere fanno parte della griglia, restano con il loro stile
+    private static final String TILE_STYLE =
+        "-fx-background-color: #e67e22; -fx-text-fill: white; -fx-background-radius: 8;"
+        + " -fx-font-size: 20; -fx-font-weight: bold;";
     private static final String COUNTER_STYLE = "-fx-font-size: 16;";
     // frecce della tastiera
     private static final Map<KeyCode, Direction> ARROWS = Map.of(
@@ -68,8 +71,8 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
             throw new IllegalArgumentException("The scene must not be null");
         }
         this.rootSetter = scene::setRoot;
-        // contatori in alto, griglia al centro, bottoni in basso
-        this.setTop(createCounters());
+        // "Indietro" e contatori in alto, griglia al centro, "Nuova partita" in basso
+        this.setTop(createHeader());
         this.setCenter(createBoard());
         this.setBottom(createFooter());
         this.setFocusTraversable(true);
@@ -153,15 +156,18 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
         this.windowClosedListener = listener;
     }
 
-    // mosse a sinistra e tempo a destra
-    private HBox createCounters() {
+    // "Indietro" in alto a sinistra come nelle altre schermate, sotto mosse a sinistra e tempo a destra
+    private VBox createHeader() {
+        final HBox backBar = new HBox(createButton("Indietro", this::notifyBack));
+        backBar.setAlignment(Pos.CENTER_LEFT);
         this.moves.setStyle(COUNTER_STYLE);
         this.time.setStyle(COUNTER_STYLE);
         final Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
         final HBox counters = new HBox(this.moves, gap, this.time);
-        counters.setPadding(new Insets(UIConstants.GRID_SIZE.getValue()));
-        return counters;
+        final VBox header = new VBox(UIConstants.GRID_SIZE.getValue(), backBar, counters);
+        header.setPadding(new Insets(UIConstants.GRID_SIZE.getValue()));
+        return header;
     }
 
     //griglia 4x4 di bottoni
@@ -187,16 +193,11 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
         return tile;
     }
 
-    // messaggio e bottoni "Menu" e "Nuova partita"
+    // messaggio e bottone "Nuova partita" al centro, largo come i bottoni in basso del 2048
     private VBox createFooter() {
-        final Region gap = new Region();
-        HBox.setHgrow(gap, Priority.ALWAYS);
-        final HBox buttons = new HBox(
-            createButton("← Menu", this::notifyBack),
-            gap,
-            createButton("Nuova partita", this::notifyNewGame)
-        );
-        final VBox footer = new VBox(UIConstants.TILE_SPACING.getValue(), this.message, buttons);
+        final Button newGame = createButton("Nuova partita", this::notifyNewGame);
+        newGame.setPrefWidth(UIConstants.FOOTER_BUTTON_WIDTH.getValue());
+        final VBox footer = new VBox(UIConstants.TILE_SPACING.getValue(), this.message, newGame);
         footer.setAlignment(Pos.CENTER);
         footer.setPadding(new Insets(UIConstants.GRID_SIZE.getValue()));
         return footer;

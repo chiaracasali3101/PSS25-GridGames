@@ -16,15 +16,8 @@ public enum UIConstants {
     TILE_SIZE(60),
     /** Space between the tiles of the Game of Fifteen. */
     TILE_SPACING(5),
-    GAME_BTN_WIDTH(150),
-    GAME_BTN_HEIGHT(38),
-    GRID_CELL_PERCENT(50),
-    GRID_WIDTH_RATIO(0.35),
-    GRID_HEIGHT_RATIO(0.25),
-    MENU_BTN_MAX_WIDTH(00),
-    MENU_BTN_MAX_HEIGHT(60),
-    MENU_BTN_MIN_WIDTH(130),
-    MENU_BTN_MIN_HEIGHT(45);
+    /** Width of the buttons under the board of the Game of Fifteen, the same as in 2048. */
+    FOOTER_BUTTON_WIDTH(120);
 
     private final int value;
 
