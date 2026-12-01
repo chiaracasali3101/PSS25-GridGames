@@ -11,7 +11,6 @@ import it.unibo.gridgames.model.score.GameType;
 import it.unibo.gridgames.persistence.ScoreManager;
 import it.unibo.gridgames.view.menu.LeaderboardView;
 
-
 /**
  * Controller responsible for managing and displaying the leaderboard.
  */

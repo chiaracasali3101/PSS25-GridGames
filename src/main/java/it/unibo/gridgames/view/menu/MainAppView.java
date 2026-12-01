@@ -62,24 +62,24 @@ public class MainAppView extends BorderPane {
 
         //colonne
         final ColumnConstraints col1 = new ColumnConstraints();
-        col1.setPercentWidth(50);
+        col1.setPercentWidth(UIConstants.GRID_CELL_PERCENT.getValue());
         col1.setHalignment(HPos.CENTER);
         col1.setHgrow(Priority.ALWAYS);
 
         final ColumnConstraints col2 = new ColumnConstraints();
-        col2.setPercentWidth(50);
+        col2.setPercentWidth(UIConstants.GRID_CELL_PERCENT.getValue());
         col2.setHalignment(HPos.CENTER);
         col2.setHgrow(Priority.ALWAYS);
         grid.getColumnConstraints().addAll(col1, col2);
 
         // rige
         final RowConstraints row1 = new RowConstraints();
-        row1.setPercentHeight(50);
+        row1.setPercentHeight(UIConstants.GRID_CELL_PERCENT.getValue());
         row1.setValignment(VPos.CENTER);
         row1.setVgrow(Priority.ALWAYS);
 
         final RowConstraints row2 = new RowConstraints();
-        row2.setPercentHeight(50);
+        row2.setPercentHeight(UIConstants.GRID_CELL_PERCENT.getValue());
         row2.setValignment(VPos.CENTER);
         row2.setVgrow(Priority.ALWAYS);
         grid.getRowConstraints().addAll(row1, row2);
@@ -90,10 +90,10 @@ public class MainAppView extends BorderPane {
 
         for (final Button btn : buttons) {
             btn.setStyle(this.BUTTON_COLOR + " -fx-font-size: 15px; -fx-font-weight: bold;");
-            btn.setMaxWidth(200);
-            btn.setMaxHeight(60);
-            btn.setMinWidth(130);
-            btn.setMinHeight(45);
+            btn.setMaxWidth(UIConstants.MENU_BTN_MAX_WIDTH.getValue());
+            btn.setMaxHeight(UIConstants.MENU_BTN_MAX_HEIGHT.getValue());
+            btn.setMinWidth(UIConstants.MENU_BTN_MIN_WIDTH.getValue());
+            btn.setMinHeight(UIConstants.MENU_BTN_MIN_HEIGHT.getValue());
         }
 
         grid.add(btn2048, 0, 0);

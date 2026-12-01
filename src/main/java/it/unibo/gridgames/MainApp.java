@@ -26,20 +26,13 @@ public final class MainApp extends Application {
         final ScoreManager scoreManager = new ScoreManagerImpl();
         new MenuController(view, scene, scoreManager);
 
-        /*view.setOn2048Selected(() -> System.out.println("Avvio 2048... (Jacopo)"));
-        view.setOnSudokuSelected(() -> System.out.println("Avvio Sudoku... (Audray)"));
-        view.setOnGiocoDel15Selected(() -> System.out.println("Avvio Gioco del 15... (Martina)"));
-        view.setOnLeaderboardSelected(() -> {
-            System.out.println("Apertura Classifics & Statistiche (Chiara)");
-        });*/
-
         stage.setTitle("GridGames");
         stage.setScene(scene);
 
-        stage.setWidth(800);
-        stage.setHeight(800);
-        stage.setMinWidth(640);
-        stage.setMinHeight(640);
+        stage.setWidth(ControllerConstants.WINDOW_WIDTH.getValue());
+        stage.setHeight(ControllerConstants.WINDOW_WIDTH.getValue());
+        stage.setMinWidth(ControllerConstants.WINDOW_HEIGHT.getValue());
+        stage.setMinHeight(ControllerConstants.WINDOW_HEIGHT.getValue());
         stage.setResizable(true); //ridimensionamento
 
         stage.show();

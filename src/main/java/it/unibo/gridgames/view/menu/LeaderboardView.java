@@ -18,12 +18,9 @@ import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import it.unibo.gridgames.model.score.GameType;
-import java.util.Map;
 import java.util.Comparator;
-import java.util.EnumMap;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
-import javafx.scene.layout.StackPane;
 
 /**
  * LeaderboardView represents the user interface for displaying the leaderboard of game scores.
@@ -39,7 +36,6 @@ public final class LeaderboardView extends BorderPane {
     private static final int CHART_MAX_HEIGHT = 240;
     private static final DateTimeFormatter CHART_DATE_FORMAT =
         DateTimeFormatter.ofPattern("dd/MM HH:mm");
-    private final Map<GameType, LineChart<String, Number>> gameCharts = new EnumMap<>(GameType.class);
     private final ToggleGroup gameGroup = new ToggleGroup();
     private final Label averageLabel = new Label("Media punteggi: -");
     private LineChart<String, Number> scoreChart;
@@ -73,27 +69,25 @@ public final class LeaderboardView extends BorderPane {
         BorderPane.setAlignment(this.titleLabel, Pos.CENTER);
         headerBar.setLeft(this.btnBack);
         headerBar.setCenter(this.titleLabel);
-
         final VBox bottomBox = new VBox(this.statsLabel);
         bottomBox.setAlignment(Pos.CENTER);
         this.setBottom(bottomBox);
         this.setTop(topBox);
-
         BorderPane.setMargin(this.scoreListView, new Insets(
             LIST_VERTICAL_MARGIN, 
             LIST_HORIZONTAL_MARGIN, 
             LIST_HORIZONTAL_MARGIN, 
             LIST_HORIZONTAL_MARGIN
         ));
-        
+
         final HBox buttonsBox = new HBox(15);
         buttonsBox.setAlignment(Pos.CENTER);
 
         for (final GameType type : GameType.values()) {
             final ToggleButton btn = new ToggleButton(type.name());
             btn.setToggleGroup(this.gameGroup);
-            btn.setPrefWidth(150);
-            btn.setPrefHeight(38);
+            btn.setPrefWidth(UIConstants.GAME_BTN_WIDTH.getValue());
+            btn.setPrefHeight(UIConstants.GAME_BTN_HEIGHT.getValue());
             this.updateButtonStyle(btn, type == this.selectedGame);
             if (type == this.selectedGame) {
                 btn.setSelected(true);
@@ -105,9 +99,7 @@ public final class LeaderboardView extends BorderPane {
                     this.refreshButtonStyle();
                     this.updateViewSelectedGame();
                 }
-                else {
-                    btn.setSelected(true);
-                }
+                else {btn.setSelected(true);}
             });    
             buttonsBox.getChildren().add(btn);
         }
@@ -136,7 +128,7 @@ public final class LeaderboardView extends BorderPane {
     }
 
     private void updateButtonStyle(ToggleButton btn, final boolean isSelected) {
-        if(isSelected) {
+        if (isSelected) {
             btn.setStyle("-fx-background-color: darkorange; -fx-text-fill: white; -fx-font-weight: bold;");
         } else {
             btn.setStyle("-fx-background-color: #e0e0e0; -fx-text-fill: #333333;");
@@ -168,11 +160,10 @@ public final class LeaderboardView extends BorderPane {
         final Comparator<GameRecordImpl> scoreComparator = this.selectedGame == GameType.PUZZLE_15
             ? Comparator.comparingInt(GameRecordImpl::getScore)
             : Comparator.comparingInt(GameRecordImpl::getScore).reversed();
-        
+
             final List<GameRecordImpl> sorted = gameRecords.stream()
             .sorted(scoreComparator)
             .toList();
-    
         int rank = 1;
         for (final GameRecordImpl record : sorted) {
             this.scoreListView.getItems().add(String.format("#%d - %d pt (%s, %d mosse)",

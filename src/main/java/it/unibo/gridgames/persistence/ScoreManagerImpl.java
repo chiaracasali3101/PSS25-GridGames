@@ -26,7 +26,7 @@ import com.google.gson.JsonSerializer;
  * provides functionality to save and load game scores from a file.
  * It uses a file path to store the scores and provides methods to save a score,
  * load all scores, get top scores, get the number of games played, get the
- * average score, and and highest score per game type.
+ * average score, and highest score per game type.
  */
 
 public class ScoreManagerImpl implements ScoreManager {
