@@ -18,6 +18,9 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.RowConstraints;
 import javafx.scene.layout.VBox;
 import javafx.scene.control.TextField;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 /**
  * Main view of the application, displaying the title and buttons for different games and leaderboard.
@@ -34,6 +37,7 @@ public class MainAppView extends BorderPane {
     private final Button btnSaveName = new Button("Salva Nome");
     private final Label activePlayerLabel = new Label("Giocatore attivo: Player");
     private String savedPlayerName = "Player";
+    private static final Path PLAYER_FILE = Path.of("player.txt");
 
     /**
      * Constructs a new instance and initializes the UI components.
@@ -117,18 +121,44 @@ public class MainAppView extends BorderPane {
         this.btnSaveName.setStyle(BUTTON_COLOR + " -fx-font-size: 13px; -fx-font-weight: bold;");
         this.activePlayerLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #555555;");
 
-        final Runnable saveAction = () -> {
-            final String input = this.playerNameField.getText().trim();
-            this.savedPlayerName = input.isEmpty() ? "Player" : input;
-            this.activePlayerLabel.setText("Giocatore attivo: " + this.savedPlayerName);
-        };
-
-        this.btnSaveName.setOnAction(e -> saveAction.run());
-        this.playerNameField.setOnAction(e -> saveAction.run());
-
         final HBox playerBox = new HBox(10, nameLabel, this.playerNameField, btnSaveName);
         playerBox.setAlignment(Pos.CENTER);
 
+        final Runnable saveAction = () -> {
+            final String input = this.playerNameField.getText().trim();
+            if(!input.isEmpty()) {
+                this.savedPlayerName = input;
+                try{
+                    Files.writeString(PLAYER_FILE, this.savedPlayerName);
+                } catch (IOException ex) {
+                }
+                this.showWelcome(playerBox);
+            }
+        };
+        this.btnSaveName.setOnAction(e -> saveAction.run());
+        this.playerNameField.setOnAction(e -> saveAction.run());
+
+       // controlla se il nome era già stato salvato
+     if (Files.exists(PLAYER_FILE)) {
+        try {
+            final String storedName = Files.readString(PLAYER_FILE).trim();
+            if (!storedName.isEmpty()) {
+                this.savedPlayerName = storedName;
+                this.showWelcome(playerBox);
+            } else {
+                this.activePlayerLabel.setVisible(false);
+                this.activePlayerLabel.setManaged(false);
+            }
+        } catch (final IOException e) {
+            this.savedPlayerName = "Player";
+            this.activePlayerLabel.setVisible(false);
+            this.activePlayerLabel.setManaged(false);
+        }
+    } else {
+        this.activePlayerLabel.setVisible(false);
+        this.activePlayerLabel.setManaged(false);
+    }
+    
         final VBox playerSection = new VBox(6, playerBox, this.activePlayerLabel);
         playerSection.setAlignment(Pos.CENTER);
 
@@ -185,5 +215,19 @@ public class MainAppView extends BorderPane {
         this.activePlayerLabel.setText("Giocatore attivo: " + this.savedPlayerName);
     }
     return this.savedPlayerName;
-}
+    }
+
+    /**
+     * Displays a welcome message with the saved player name and hides the player input box.
+     * 
+     * @param playerBox the HBox containing the player input elements to be hidden
+     */
+    private void showWelcome(final HBox playerBox) {
+        this.activePlayerLabel.setText("Ciao, " + this.savedPlayerName + "!");
+        this.activePlayerLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #333333;");
+        this.activePlayerLabel.setVisible(true);
+        this.activePlayerLabel.setManaged(true);
+        playerBox.setVisible(false);
+        playerBox.setManaged(false);
+    }
 }
