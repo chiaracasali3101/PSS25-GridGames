@@ -11,12 +11,13 @@ public enum UIConstants {
     GRID_SIZE(10),
     BUTTON_BACK(15),
     BUTTON_WIDTH(160),
-    CELL_SIZE(30),
+    CELL_SIZE(45),
     /** Side of a tile of the Game of Fifteen. */
     TILE_SIZE(60),
     /** Space between the tiles of the Game of Fifteen. */
     TILE_SPACING(5);
-    
+
+
     private final int value;
 
     UIConstants(final int value) {

@@ -22,9 +22,12 @@ import javafx.scene.layout.HBox;
 // La schermata è un BorderPane: zone in alto (top), al centro (center) e in basso (bottom)
 public final class SudokuView extends BorderPane {
 
-    // pezzo di stile aggiunto alla cella scelta: bordo arancione più spesso
+    // pezzo di stile aggiunto alla cella scelta: sfondo arancione chiaro
     // (in CSS, se una proprietà è scritta due volte, vale l'ultima)
-    private static final String SELECTED = " -fx-border-color: darkorange; -fx-border-width: 2;";
+    private static final String SELECTED = " -fx-background-color: #fde3c8;";
+    // spessore delle linee: sottile dentro un quadrato 3x3, spessa tra un quadrato e l'altro
+    private static final int THIN_LINE = 1;
+    private static final int THICK_LINE = 3;
     // secondi in un minuto, per scrivere il tempo come mm:ss
     private static final int SECONDS_PER_MINUTE = 60;
 
@@ -73,10 +76,10 @@ public final class SudokuView extends BorderPane {
         // primo for: le righe (da 0 a 8), secondo for: le colonne (da 0 a 8)
         for (int row = 0; row < Grid.SIZE; row++) {
             for (int col = 0; col < Grid.SIZE; col++) {
-                // ogni cella è un bottone quadrato, bianco con il bordo grigio
+                // ogni cella è un bottone quadrato, bianco con i bordi neri
                 final Button cell = new Button();
                 cell.setPrefSize(UIConstants.CELL_SIZE.getValue(), UIConstants.CELL_SIZE.getValue());
-                cell.setStyle("-fx-background-color: white; -fx-border-color: #cccccc; -fx-background-radius: 0;");
+                cell.setStyle(cellStyle(row, col));
                 // copie "final" di row e col: dentro una lambda (e -> ...) Java accetta
                 // solo variabili che non cambiano, mentre row e col cambiano a ogni giro
                 final int r = row;
@@ -170,14 +173,12 @@ public final class SudokuView extends BorderPane {
 
         // il colore: marrone per i numeri fissi, arancione per quelli del giocatore
         if (fixed) {
-            cell.setStyle("-fx-background-color: white; -fx-text-fill: rgb(122, 60, 7); -fx-font-weight: bold;"
-                    + " -fx-border-color: #cccccc; -fx-background-radius: 0;");
+            cell.setStyle(cellStyle(row, col) + " -fx-text-fill: rgb(122, 60, 7); -fx-font-weight: bold;");
         } else {
-            cell.setStyle("-fx-background-color: white; -fx-text-fill: #e67e22;"
-                    + " -fx-border-color: #cccccc; -fx-background-radius: 0;");
+            cell.setStyle(cellStyle(row, col) + " -fx-text-fill: #e67e22;");
         }
 
-        // setStyle ha cancellato tutto lo stile: se è la cella scelta, rimettiamo il bordo arancione
+        // setStyle ha cancellato tutto lo stile: se è la cella scelta, rimettiamo lo sfondo arancione
         if (row == selectedRow && col == selectedCol) {
             cell.setStyle(cell.getStyle() + SELECTED);
         }
@@ -241,14 +242,43 @@ public final class SudokuView extends BorderPane {
         dialog.showAndWait().ifPresent(handler);
     }
 
+    // stile di base di una cella: sfondo bianco, numero grande e bordi neri.
+    // Ogni cella disegna solo il suo bordo in alto e a sinistra (così le linee non si
+    // sommano); le celle dell'ultima riga e dell'ultima colonna chiudono la griglia.
+    private String cellStyle(final int row, final int col) {
+        // in alto: linea spessa se la cella è la prima riga di un quadrato 3x3 (riga 0, 3, 6)
+        int top = THIN_LINE;
+        if (row % Grid.BOX_SIZE == 0) {
+            top = THICK_LINE;
+        }
+        // a sinistra: linea spessa se la cella è la prima colonna di un quadrato 3x3
+        int left = THIN_LINE;
+        if (col % Grid.BOX_SIZE == 0) {
+            left = THICK_LINE;
+        }
+        // in basso e a destra: niente, tranne per l'ultima riga e l'ultima colonna
+        int bottom = 0;
+        if (row == Grid.SIZE - 1) {
+            bottom = THICK_LINE;
+        }
+        int right = 0;
+        if (col == Grid.SIZE - 1) {
+            right = THICK_LINE;
+        }
+        // -fx-border-width vuole 4 numeri in quest'ordine: alto, destra, basso, sinistra
+        return "-fx-background-color: white; -fx-background-radius: 0; -fx-font-size: 18px;"
+                + " -fx-border-color: black;"
+                + " -fx-border-width: " + top + " " + right + " " + bottom + " " + left + ";";
+    }
+
     // chiamato quando il giocatore clicca una cella: privato, lo usa solo la vista
     private void selectCell(final int row, final int col) {
-        // togli il bordo arancione dalla cella scelta prima (se ce n'era una)
+        // togli lo sfondo arancione dalla cella scelta prima (se ce n'era una)
         if (selectedRow >= 0) {
             final Button old = cells[selectedRow][selectedCol];
             old.setStyle(old.getStyle().replace(SELECTED, ""));
         }
-        // ricorda la nuova cella e mettile il bordo arancione
+        // ricorda la nuova cella e mettile lo sfondo arancione
         selectedRow = row;
         selectedCol = col;
         cells[row][col].setStyle(cells[row][col].getStyle() + SELECTED);
