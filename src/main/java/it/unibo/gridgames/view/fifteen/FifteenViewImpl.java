@@ -12,10 +12,8 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.TextInputDialog;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
@@ -123,26 +121,6 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
     @Override
     public void showIllegalMove() {
         this.message.setText("Mossa non valida");
-    }
-
-    @Override
-    public void askPlayerName(final Consumer<String> listener) {
-        final TextInputDialog dialog = new TextInputDialog();
-        dialog.initOwner(this.getScene().getWindow());
-        dialog.setTitle("Hai vinto!");
-        dialog.setHeaderText("Inserisci il tuo nome per salvare il risultato");
-        dialog.setContentText("Nome:");
-        dialog.showAndWait().ifPresent(listener); // se si preme Annulla non viene salvato niente
-    }
-
-    @Override
-    public void showInvalidPlayerName() {
-        final Alert alert = new Alert(Alert.AlertType.WARNING);
-        alert.initOwner(this.getScene().getWindow());
-        alert.setTitle("Nome non valido");
-        alert.setHeaderText(null);
-        alert.setContentText("Il nome non può essere vuoto e non può contenere virgole.");
-        alert.showAndWait();
     }
 
     @Override

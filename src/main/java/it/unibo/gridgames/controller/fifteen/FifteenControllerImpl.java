@@ -28,6 +28,8 @@ import javafx.scene.Scene;
 public final class FifteenControllerImpl implements FifteenController {
 
     private static final Logger LOGGER = Logger.getLogger(FifteenControllerImpl.class.getName());
+    // nome con cui vanno in classifica tutte le partite vinte, lo stesso predefinito del menu
+    private static final String PLAYER_NAME = "Player";
 
     private final FifteenView view;
     private final FifteenGame game;
@@ -134,38 +136,25 @@ public final class FifteenControllerImpl implements FifteenController {
     private void handleMove() {
         this.view.showBoard(this.game.getTiles());
         this.view.showMoves(this.game.getMoveCount());
-        // vittoria: fermo il tempo e chiedo il nome per la classifica
+        // vittoria: fermo il tempo e salvo subito il risultato in classifica
         if (this.game.getState() == FifteenGameState.WON) {
             this.timer.stop();
             this.view.showTime(this.timer.getElapsed());
             this.view.showVictory();
-            askPlayerName(this.game.getMoveCount(), this.timer.getElapsed().toSeconds());
+            saveResult(this.game.getMoveCount(), this.timer.getElapsed().toSeconds());
         }
     }
 
-    // mosse e secondi li fisso adesso, perché il nome può arrivare quando è già partita un'altra partita
-    private void askPlayerName(final int moves, final long seconds) {
-        this.view.askPlayerName(name -> saveResult(name, moves, seconds));
-    }
-
-    // salva il risultato nella classifica, se il nome non va bene lo richiede
-    private void saveResult(final String name, final int moves, final long seconds) {
-        final GameRecordImpl result;
-        try {
-            result = new GameRecordImpl(
-                name,
-                FifteenScore.compute(moves),
-                GameType.PUZZLE_15,
-                moves,
-                seconds,
-                LocalDateTime.now()
-            );
-        } catch (final IllegalArgumentException e) {
-            LOGGER.log(Level.FINE, "Player name refused", e);
-            this.view.showInvalidPlayerName();
-            askPlayerName(moves, seconds);
-            return;
-        }
+    // salva il risultato nella classifica senza chiedere il nome
+    private void saveResult(final int moves, final long seconds) {
+        final GameRecordImpl result = new GameRecordImpl(
+            PLAYER_NAME,
+            FifteenScore.compute(moves),
+            GameType.PUZZLE_15,
+            moves,
+            seconds,
+            LocalDateTime.now()
+        );
         try {
             this.scoreManager.saveScore(result);
         } catch (final IOException e) {
