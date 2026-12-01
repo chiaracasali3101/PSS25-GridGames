@@ -29,13 +29,13 @@ public final class LeaderboardView extends BorderPane {
     private static final double LIST_VERTICAL_MARGIN = 10.0;
     private static final double LIST_HORIZONTAL_MARGIN = 20.0;
     private static final double TOP_BOX_SPACING = 10.0;
+    private static final int CHART_MAX_HEIGHT = 240;
+    private static final DateTimeFormatter CHART_DATE_FORMAT =
+        DateTimeFormatter.ofPattern("dd/MM HH:mm");
     private final Label statsLabel = new Label();
     private final Button btnBack = new Button("Indietro");
     private final Label titleLabel = new Label("Classifica");
     private final ListView<String> scoreListView = new ListView<>();
-    private static final int CHART_MAX_HEIGHT = 240;
-    private static final DateTimeFormatter CHART_DATE_FORMAT =
-        DateTimeFormatter.ofPattern("dd/MM HH:mm");
     private final ToggleGroup gameGroup = new ToggleGroup();
     private final Label averageLabel = new Label("Media punteggi: -");
     private LineChart<String, Number> scoreChart;
@@ -54,7 +54,7 @@ public final class LeaderboardView extends BorderPane {
         this.scoreListView.setMaxHeight(Double.MAX_VALUE);
         final VBox topBox = new VBox(TOP_BOX_SPACING);
         topBox.setAlignment(Pos.CENTER);
-       
+
         topBox.setFillWidth(true);
 
         final BorderPane headerBar = new BorderPane();
@@ -98,9 +98,10 @@ public final class LeaderboardView extends BorderPane {
                     this.selectedGame = type;
                     this.refreshButtonStyle();
                     this.updateViewSelectedGame();
+                } else {
+                    btn.setSelected(true);
                 }
-                else {btn.setSelected(true);}
-            });    
+            });
             buttonsBox.getChildren().add(btn);
         }
 
@@ -127,7 +128,7 @@ public final class LeaderboardView extends BorderPane {
         this.setCenter(centerBox);
     }
 
-    private void updateButtonStyle(ToggleButton btn, final boolean isSelected) {
+    private void updateButtonStyle(final ToggleButton btn, final boolean isSelected) {
         if (isSelected) {
             btn.setStyle("-fx-background-color: darkorange; -fx-text-fill: white; -fx-font-weight: bold;");
         } else {
@@ -212,7 +213,7 @@ public final class LeaderboardView extends BorderPane {
         this.updateViewSelectedGame();
     }
 
-        /**
+    /**
      * Updates the score trend line charts for all game types using the given records.
      *
      * @param records the complete list of game records

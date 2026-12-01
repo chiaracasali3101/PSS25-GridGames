@@ -28,6 +28,7 @@ import java.nio.file.Path;
 public class MainAppView extends BorderPane {
 
     private static final String BUTTON_COLOR = "-fx-background-color: #e67e22; -fx-text-fill: white; -fx-background-radius: 8;";
+    private static final Path PLAYER_FILE = Path.of("player.txt");
     // bottoni
     private final Button btn2048 = new Button("2048");
     private final Button btnSudoku = new Button("Sudoku");
@@ -37,7 +38,6 @@ public class MainAppView extends BorderPane {
     private final Button btnSaveName = new Button("Salva Nome");
     private final Label activePlayerLabel = new Label("Giocatore attivo: Player");
     private String savedPlayerName = "Player";
-    private static final Path PLAYER_FILE = Path.of("player.txt");
 
     /**
      * Constructs a new instance and initializes the UI components.
@@ -84,8 +84,8 @@ public class MainAppView extends BorderPane {
         row2.setVgrow(Priority.ALWAYS);
         grid.getRowConstraints().addAll(row1, row2);
 
-        grid.maxWidthProperty().bind(this.widthProperty().multiply(0.35));
-        grid.maxHeightProperty().bind(this.heightProperty().multiply(0.25));
+        grid.maxWidthProperty().bind(this.widthProperty().multiply(UIConstants.GRID_WIDTH_RATIO.getValue()));
+        grid.maxHeightProperty().bind(this.heightProperty().multiply(UIConstants.GRID_HEIGHT_RATIO.getValue()));
         final Button[] buttons = {btn2048, btn15Game, btnSudoku, btnLeaderboard};
 
         for (final Button btn : buttons) {
@@ -126,11 +126,12 @@ public class MainAppView extends BorderPane {
 
         final Runnable saveAction = () -> {
             final String input = this.playerNameField.getText().trim();
-            if(!input.isEmpty()) {
+            if (!input.isEmpty()) {
                 this.savedPlayerName = input;
-                try{
+                try {
                     Files.writeString(PLAYER_FILE, this.savedPlayerName);
-                } catch (IOException ex) {
+                } catch (final IOException ignored) {
+                    //Ignored intentionally
                 }
                 this.showWelcome(playerBox);
             }
@@ -138,8 +139,8 @@ public class MainAppView extends BorderPane {
         this.btnSaveName.setOnAction(e -> saveAction.run());
         this.playerNameField.setOnAction(e -> saveAction.run());
 
-       // controlla se il nome era già stato salvato
-     if (Files.exists(PLAYER_FILE)) {
+    // controlla se il nome era già stato salvato
+    if (Files.exists(PLAYER_FILE)) {
         try {
             final String storedName = Files.readString(PLAYER_FILE).trim();
             if (!storedName.isEmpty()) {
@@ -158,7 +159,7 @@ public class MainAppView extends BorderPane {
         this.activePlayerLabel.setVisible(false);
         this.activePlayerLabel.setManaged(false);
     }
-    
+
         final VBox playerSection = new VBox(6, playerBox, this.activePlayerLabel);
         playerSection.setAlignment(Pos.CENTER);
 
