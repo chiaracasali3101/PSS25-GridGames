@@ -13,20 +13,27 @@ import javafx.geometry.VPos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.RowConstraints;
+import javafx.scene.layout.VBox;
+import javafx.scene.control.TextField;
 
 /**
  * Main view of the application, displaying the title and buttons for different games and leaderboard.
  */
 public class MainAppView extends BorderPane {
 
-    private final String BUTTON_COLOR = "-fx-background-color: #e67e22; -fx-text-fill: white; -fx-background-radius: 8;";
+    private static final String BUTTON_COLOR = "-fx-background-color: #e67e22; -fx-text-fill: white; -fx-background-radius: 8;";
     // bottoni
     private final Button btn2048 = new Button("2048");
     private final Button btnSudoku = new Button("Sudoku");
     private final Button btn15Game = new Button("Gioco del 15");
     private final Button btnLeaderboard = new Button("Classifica");
+    private final TextField playerNameField = new TextField();
+    private final Button btnSaveName = new Button("Salva Nome");
+    private final Label activePlayerLabel = new Label("Giocatore attivo: Player");
+    private String savedPlayerName = "Player";
 
     /**
      * Constructs a new instance and initializes the UI components.
@@ -75,7 +82,7 @@ public class MainAppView extends BorderPane {
 
         grid.maxWidthProperty().bind(this.widthProperty().multiply(0.35));
         grid.maxHeightProperty().bind(this.heightProperty().multiply(0.25));
-        final Button[] buttons = { btn2048, btn15Game, btnSudoku, btnLeaderboard };
+        final Button[] buttons = {btn2048, btn15Game, btnSudoku, btnLeaderboard};
 
         for (final Button btn : buttons) {
             btn.setStyle(this.BUTTON_COLOR + " -fx-font-size: 15px; -fx-font-weight: bold;");
@@ -92,9 +99,42 @@ public class MainAppView extends BorderPane {
         grid.add(btnSudoku, 0, 1);
         //btnSudoku.setStyle(BUTTON_COLOR);
         grid.add(btnLeaderboard, 1, 1);
-       // btnLeaderboard.setStyle(BUTTON_COLOR);
+        //btnLeaderboard.setStyle(BUTTON_COLOR);
 
-        this.setCenter(grid); // gliglia al centro
+        final Label nameLabel = new Label("Nome Giocatore");
+        nameLabel.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #333333;");
+
+        this.playerNameField.setPromptText("Inserisci il tuo nome...");
+        this.playerNameField.setPrefWidth(180);
+        this.playerNameField.setStyle(
+            "-fx-font-size: 14px;"
+            + "-fx-background-radius: 8;"
+            + "-fx-border-color: #e67e22;"
+            + "-fx-border-radius: 8;"
+            + "-fx-padding: 6 10 6 10;"
+        );
+
+        this.btnSaveName.setStyle(BUTTON_COLOR + " -fx-font-size: 13px; -fx-font-weight: bold;");
+        this.activePlayerLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #555555;");
+
+        final Runnable saveAction = () -> {
+            final String input = this.playerNameField.getText().trim();
+            this.savedPlayerName = input.isEmpty() ? "Player" : input;
+            this.activePlayerLabel.setText("Giocatore attivo: " + this.savedPlayerName);
+        };
+
+        this.btnSaveName.setOnAction(e -> saveAction.run());
+        this.playerNameField.setOnAction(e -> saveAction.run());
+
+        final HBox playerBox = new HBox(10, nameLabel, this.playerNameField, btnSaveName);
+        playerBox.setAlignment(Pos.CENTER);
+
+        final VBox playerSection = new VBox(6, playerBox, this.activePlayerLabel);
+        playerSection.setAlignment(Pos.CENTER);
+
+        final VBox centerBox = new VBox(25, grid, playerSection);
+        centerBox.setAlignment(Pos.CENTER);
+        this.setCenter(centerBox);
     }
 
     /**
@@ -132,4 +172,18 @@ public class MainAppView extends BorderPane {
     public void setOnLeaderboardSelected(final Runnable handler) {
         this.btnLeaderboard.setOnAction(e -> handler.run());
     }
+
+    /**
+     * Returns the player name entered in the text field, or "Player" if blank.
+     *
+     * @return the player name
+     */
+    public String getPlayerName() {
+    final String currentInput = this.playerNameField.getText().trim();
+    if (!currentInput.isEmpty()) {
+        this.savedPlayerName = currentInput;
+        this.activePlayerLabel.setText("Giocatore attivo: " + this.savedPlayerName);
+    }
+    return this.savedPlayerName;
+}
 }
