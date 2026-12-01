@@ -17,7 +17,6 @@ public enum UIConstants {
     /** Space between the tiles of the Game of Fifteen. */
     TILE_SPACING(5);
 
-
     private final int value;
 
     UIConstants(final int value) {
