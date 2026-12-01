@@ -26,6 +26,7 @@ import java.util.Queue;
 import java.util.concurrent.Executor;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -60,8 +61,9 @@ class FifteenControllerTest {
     private static final Duration PLAYED_LATER = Duration.ofSeconds(9);
     private static final Duration PLAYED_WITH_FRACTION = Duration.ofMillis(7_900);
     private static final long PLAYED_SECONDS = 7L;
-    // tutte le partite vinte vanno in classifica con lo stesso nome
-    private static final String PLAYER = "Player";
+    // nomi scritti nel menu
+    private static final String PLAYER = "Martina";
+    private static final String OTHER_PLAYER = "Chiara";
 
     // messaggi usati in più test
     private static final String NULL_ARGUMENT = "Deve lanciare IllegalArgumentException se un argomento è nullo";
@@ -87,6 +89,8 @@ class FifteenControllerTest {
     private FakeScoreManager scoreManager;
     private QueuedExecutor uiExecutor;
     private int backCalls;
+    // il nome che il menu darebbe in questo momento
+    private String menuName = PLAYER;
     private FifteenController controller;
 
     /**
@@ -104,6 +108,7 @@ class FifteenControllerTest {
             this.timer,
             this.uiExecutor,
             this.scoreManager,
+            () -> this.menuName,
             () -> this.backCalls++
         );
     }
@@ -114,24 +119,28 @@ class FifteenControllerTest {
     @Test
     void nullArgumentsAreRejected() {
         final FifteenGame game = newGame();
+        final Supplier<String> name = () -> PLAYER;
         final Runnable onBack = () -> { };
         assertThrows(IllegalArgumentException.class,
-            () -> new FifteenControllerImpl(null, game, this.timer, this.uiExecutor, this.scoreManager, onBack),
+            () -> new FifteenControllerImpl(null, game, this.timer, this.uiExecutor, this.scoreManager, name, onBack),
             NULL_ARGUMENT);
         assertThrows(IllegalArgumentException.class,
-            () -> new FifteenControllerImpl(this.view, null, this.timer, this.uiExecutor, this.scoreManager, onBack),
+            () -> new FifteenControllerImpl(this.view, null, this.timer, this.uiExecutor, this.scoreManager, name, onBack),
             NULL_ARGUMENT);
         assertThrows(IllegalArgumentException.class,
-            () -> new FifteenControllerImpl(this.view, game, null, this.uiExecutor, this.scoreManager, onBack),
+            () -> new FifteenControllerImpl(this.view, game, null, this.uiExecutor, this.scoreManager, name, onBack),
             NULL_ARGUMENT);
         assertThrows(IllegalArgumentException.class,
-            () -> new FifteenControllerImpl(this.view, game, this.timer, null, this.scoreManager, onBack),
+            () -> new FifteenControllerImpl(this.view, game, this.timer, null, this.scoreManager, name, onBack),
             NULL_ARGUMENT);
         assertThrows(IllegalArgumentException.class,
-            () -> new FifteenControllerImpl(this.view, game, this.timer, this.uiExecutor, null, onBack),
+            () -> new FifteenControllerImpl(this.view, game, this.timer, this.uiExecutor, null, name, onBack),
             NULL_ARGUMENT);
         assertThrows(IllegalArgumentException.class,
-            () -> new FifteenControllerImpl(this.view, game, this.timer, this.uiExecutor, this.scoreManager, null),
+            () -> new FifteenControllerImpl(this.view, game, this.timer, this.uiExecutor, this.scoreManager, null, onBack),
+            NULL_ARGUMENT);
+        assertThrows(IllegalArgumentException.class,
+            () -> new FifteenControllerImpl(this.view, game, this.timer, this.uiExecutor, this.scoreManager, name, null),
             NULL_ARGUMENT);
     }
 
@@ -439,7 +448,7 @@ class FifteenControllerTest {
     }
 
     /**
-     * Tests that the record of the won game is saved without asking anything to the player.
+     * Tests that the record of the won game is saved with the name entered in the menu, without asking anything.
      */
     @Test
     void victorySavesTheRecordOfTheGame() {
@@ -469,21 +478,36 @@ class FifteenControllerTest {
     }
 
     /**
-     * Tests that every won game is saved under the same player, each with its own time.
+     * Tests that the name is read from the menu at every victory, so a new name is used from the next game.
      */
     @Test
-    void wonGamesAreSavedUnderTheSamePlayer() {
+    void nameIsReadFromTheMenuAtEveryVictory() {
         winGame(PLAYED);
+        // il giocatore cambia nome nel menu prima della partita dopo
+        this.menuName = OTHER_PLAYER;
         this.view.selectNewGame();
         this.timer.elapsed = PLAYED_LATER;
         this.view.selectTile(LAST, LAST);
         assertEquals(2, this.scoreManager.saved.size(), "Devono essere salvati due record");
-        // stesso giocatore, ma ogni record ha il tempo della sua partita
         assertEquals(PLAYER, this.scoreManager.saved.getFirst().getPlayerName(), SAVED_PLAYER);
-        assertEquals(PLAYER, this.scoreManager.saved.getLast().getPlayerName(), SAVED_PLAYER);
+        assertEquals(OTHER_PLAYER, this.scoreManager.saved.getLast().getPlayerName(), SAVED_PLAYER);
         assertEquals(PLAYED_SECONDS, this.scoreManager.saved.getFirst().getDurationSeconds(), SAVED_SECONDS);
         assertEquals(PLAYED_LATER.toSeconds(), this.scoreManager.saved.getLast().getDurationSeconds(),
             SAVED_SECONDS);
+    }
+
+    /**
+     * Tests that a name that cannot be saved is reported and the game can go on.
+     */
+    @Test
+    void invalidMenuNameIsReportedWithoutStoppingTheApplication() {
+        // il menu non controlla le virgole, che la classifica non accetta
+        this.menuName = "Mar,tina";
+        winGame(PLAYED);
+        assertTrue(this.scoreManager.saved.isEmpty(), NOTHING_SAVED);
+        assertEquals(1, this.view.saveErrors, "Il nome non valido deve essere segnalato");
+        this.view.selectNewGame();
+        assertTrue(this.timer.isRunning(), "Dopo l'errore si deve poter giocare ancora");
     }
 
     /**
