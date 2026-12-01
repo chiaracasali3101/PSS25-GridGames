@@ -46,11 +46,11 @@ public interface Game2048View {
     void onUndoSelected(Runnable listener);
 
     /**
-     * Sets what to do when the player asks to save the score of the finished match.
+     * Sets what to do when the player asks to try saving the score again after a failure.
      *
-     * @param listener called with the name written by the player
+     * @param listener called when the player wants to retry the save
      */
-    void onSaveSelected(Consumer<String> listener);
+    void onRetrySaveSelected(Runnable listener);
 
     /**
      * Draws the current match.
@@ -69,7 +69,7 @@ public interface Game2048View {
     void showTime(Duration elapsed);
 
     /**
-     * Tells the player that the match is over and asks for the name to save the score.
+     * Tells the player that the match is over.
      *
      * @param result how the match ended, either WON or GAME_OVER
      */
@@ -81,7 +81,7 @@ public interface Game2048View {
     void showScoreSaved();
 
     /**
-     * Tells the player that the score was not saved, so that saving can be tried again.
+     * Tells the player that the score was not saved and lets the save be tried again.
      *
      * @param message the reason of the failure
      */
