@@ -23,6 +23,7 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
 
 /**
  * LeaderboardView represents the user interface for displaying the leaderboard of game scores.
@@ -51,16 +52,27 @@ public final class LeaderboardView extends BorderPane {
     public LeaderboardView() {
         this.setStyle("-fx-background-color: #f7f9fa;");
 
-        this.btnBack.setStyle("-fx-background-color: darkorange; -fx-text-fill: white; -fx-font-weight: bold;");
-        this.btnBack.setMinWidth(120);
-        this.btnBack.prefWidthProperty().bind(this.widthProperty().multiply(0.25));
+        btnBack.setStyle("-fx-background-color: darkorange; -fx-text-fill: white; -fx-font-weight: bold;");
         this.titleLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #333333;");
         this.scoreListView.setMaxWidth(Double.MAX_VALUE);
         this.scoreListView.setMaxHeight(Double.MAX_VALUE);
         final VBox topBox = new VBox(TOP_BOX_SPACING);
         topBox.setAlignment(Pos.CENTER);
-        VBox.setMargin(this.btnBack, new Insets(UIConstants.BUTTON_BACK.getValue()));
-        topBox.setAlignment(Pos.CENTER);
+       
+        topBox.setFillWidth(true);
+
+        final BorderPane headerBar = new BorderPane();
+        headerBar.setMaxWidth(Double.MAX_VALUE);
+        headerBar.setPadding(new Insets(
+            UIConstants.BUTTON_BACK.getValue(),
+            LIST_HORIZONTAL_MARGIN,
+            0,
+            LIST_HORIZONTAL_MARGIN
+        ));
+        BorderPane.setAlignment(this.btnBack, Pos.CENTER_LEFT);
+        BorderPane.setAlignment(this.titleLabel, Pos.CENTER);
+        headerBar.setLeft(this.btnBack);
+        headerBar.setCenter(this.titleLabel);
 
         final VBox bottomBox = new VBox(this.statsLabel);
         bottomBox.setAlignment(Pos.CENTER);
@@ -100,7 +112,7 @@ public final class LeaderboardView extends BorderPane {
             buttonsBox.getChildren().add(btn);
         }
 
-        topBox.getChildren().addAll(this.btnBack, this.titleLabel, buttonsBox);
+        topBox.getChildren().addAll(headerBar, buttonsBox);
 
         final CategoryAxis xAxis = new CategoryAxis();
         xAxis.setLabel("Data");
