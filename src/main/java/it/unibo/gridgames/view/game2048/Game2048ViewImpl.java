@@ -7,15 +7,12 @@ import java.util.function.Consumer;
 
 import it.unibo.gridgames.model.game2048.Direction;
 import it.unibo.gridgames.model.game2048.GameState2048;
-import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -23,7 +20,7 @@ import javafx.scene.layout.VBox;
 
 /**
  * JavaFX screen of the 2048 game: the grid, the score, the moves, the time, the buttons
- * to play and, at the end of a match, the field to save the score. Messages are
+ * to play and, at the end of a match, the outcome of the save of the score. Messages are
  * shown inside the screen, so the window is never blocked. It only shows what
  * the controller asks and notifies the player's choices, without deciding anything.
  */
@@ -42,12 +39,11 @@ public final class Game2048ViewImpl extends BorderPane implements Game2048View {
     private final Label info = new Label();
     private final Label time = new Label();
     private final Label message = new Label();
+    private final Label saveStatus = new Label();
     private final Button backButton = createButton("← Menu");
     private final Button newGameButton = createButton("Nuova partita");
     private final Button undoButton = createButton("Annulla");
-    private final TextField nameField = new TextField();
-    private final Button saveButton = createButton("Salva");
-    private final HBox saveBox = new HBox(MARGIN, this.nameField, this.saveButton);
+    private final Button retryButton = createButton("Riprova");
     private Consumer<Direction> directionListener = direction -> { };
 
     /**
@@ -62,12 +58,13 @@ public final class Game2048ViewImpl extends BorderPane implements Game2048View {
         this.info.setStyle(INFO_STYLE);
         this.time.setStyle(INFO_STYLE);
         this.message.setStyle(MESSAGE_STYLE);
-        this.nameField.setPromptText("Il tuo nome");
-        this.saveBox.setAlignment(Pos.CENTER);
-        setSaveBoxVisible(false);
+        this.saveStatus.setStyle(INFO_STYLE);
+        setRetryVisible(false);
         final HBox stats = new HBox(MARGIN, this.info, this.time);
         stats.setAlignment(Pos.CENTER);
-        final VBox top = new VBox(MARGIN, stats, this.message, this.saveBox);
+        final HBox saveBox = new HBox(MARGIN, this.saveStatus, this.retryButton);
+        saveBox.setAlignment(Pos.CENTER);
+        final VBox top = new VBox(MARGIN, stats, this.message, saveBox);
         top.setAlignment(Pos.CENTER);
         top.setPadding(new Insets(MARGIN));
         this.setTop(top);
@@ -105,12 +102,8 @@ public final class Game2048ViewImpl extends BorderPane implements Game2048View {
     }
 
     @Override
-    public void onSaveSelected(final Consumer<String> listener) {
-        Objects.requireNonNull(listener, LISTENER_NO_NULL);
-        // si salva sia col bottone sia premendo Invio nel campo del nome
-        final EventHandler<ActionEvent> save = e -> listener.accept(this.nameField.getText());
-        this.saveButton.setOnAction(save);
-        this.nameField.setOnAction(save);
+    public void onRetrySaveSelected(final Runnable listener) {
+        setAction(this.retryButton, listener);
     }
 
     @Override
@@ -118,7 +111,8 @@ public final class Game2048ViewImpl extends BorderPane implements Game2048View {
         this.panel.showGrid(grid);
         this.info.setText("Punteggio: " + score + "    Mosse: " + moves);
         this.message.setText("");
-        setSaveBoxVisible(false);
+        this.saveStatus.setText("");
+        setRetryVisible(false);
     }
 
     @Override
@@ -130,23 +124,19 @@ public final class Game2048ViewImpl extends BorderPane implements Game2048View {
 
     @Override
     public void showGameEnded(final GameState2048 result) {
-        this.message.setText((result == GameState2048.WON ? "Hai vinto!" : "Game over: nessuna mossa possibile")
-            + " Scrivi il tuo nome per salvare il punteggio.");
-        setSaveBoxVisible(true);
-        this.nameField.requestFocus();
+        this.message.setText(result == GameState2048.WON ? "Hai vinto!" : "Game over: nessuna mossa possibile");
     }
 
     @Override
     public void showScoreSaved() {
-        this.message.setText("Punteggio salvato");
-        setSaveBoxVisible(false);
-        this.requestFocus();
+        this.saveStatus.setText("Punteggio salvato");
+        setRetryVisible(false);
     }
 
     @Override
     public void showSaveError(final String reason) {
-        this.message.setText("Salvataggio non riuscito: " + reason);
-        this.nameField.requestFocus();
+        this.saveStatus.setText("Salvataggio non riuscito: " + reason);
+        setRetryVisible(true);
     }
 
     private HBox createFooter() {
@@ -157,9 +147,9 @@ public final class Game2048ViewImpl extends BorderPane implements Game2048View {
     }
 
     // nascosto non occupa spazio, così la griglia non si sposta
-    private void setSaveBoxVisible(final boolean visible) {
-        this.saveBox.setVisible(visible);
-        this.saveBox.setManaged(visible);
+    private void setRetryVisible(final boolean visible) {
+        this.retryButton.setVisible(visible);
+        this.retryButton.setManaged(visible);
     }
 
     // dopo il click il focus torna alla schermata, così le frecce restano al gioco

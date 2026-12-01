@@ -19,7 +19,7 @@ import javafx.scene.text.FontWeight;
  * Screen where the player chooses the difficulty of a new Sudoku game.
  */
 public final class DifficultyView extends BorderPane {
-    
+
     // bottoni
     private final Button btnBack = new Button("Indietro");
     private final Button btnEasy = new Button("Facile");

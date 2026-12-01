@@ -26,8 +26,9 @@ import javafx.scene.Scene;
  * drawn on creation, but the screen appears only with {@link #start()}. The
  * timer of a match runs from the first valid move to the end of the match, and
  * its time is shown on the thread of the graphical toolkit at each tick.
- * The score is written on a separate thread, so the window is never blocked,
- * and the result is shown back on the thread of the graphical toolkit.
+ * At the end of a match the score is saved with the name entered in the menu:
+ * it is written on a separate thread, so the window is never blocked, and the
+ * result is shown back on the thread of the graphical toolkit.
  */
 public final class Game2048ControllerImpl implements Game2048Controller {
 
@@ -35,6 +36,7 @@ public final class Game2048ControllerImpl implements Game2048Controller {
 
     private final Game2048View view;
     private final ScoreManager scoreManager;
+    private final Supplier<String> playerName;
     private final Supplier<Game2048> gameFactory;
     private final GameTimer timer;
     private final Executor saveExecutor;
@@ -49,12 +51,14 @@ public final class Game2048ControllerImpl implements Game2048Controller {
      *
      * @param scene the application scene, where the game screen is shown
      * @param scoreManager where the final scores are saved
+     * @param playerName gives the name of the current player, read at the end of each match
      * @param onBackToMenu shows the main menu again
      * @throws NullPointerException if any argument is null
      */
-    public Game2048ControllerImpl(final Scene scene, final ScoreManager scoreManager, final Runnable onBackToMenu) {
-        this(new Game2048ViewImpl(scene), scoreManager, onBackToMenu, Game2048Impl::new, new GameTimerImpl(),
-            Game2048ControllerImpl::runOnNewThread, Platform::runLater);
+    public Game2048ControllerImpl(final Scene scene, final ScoreManager scoreManager,
+            final Supplier<String> playerName, final Runnable onBackToMenu) {
+        this(new Game2048ViewImpl(scene), scoreManager, playerName, onBackToMenu, Game2048Impl::new,
+            new GameTimerImpl(), Game2048ControllerImpl::runOnNewThread, Platform::runLater);
     }
 
     /**
@@ -62,6 +66,7 @@ public final class Game2048ControllerImpl implements Game2048Controller {
      *
      * @param view the view to update
      * @param scoreManager where the final scores are saved
+     * @param playerName gives the name of the current player, read at the end of each match
      * @param onBackToMenu shows the main menu again
      * @param gameFactory creates each new match
      * @param timer measures how long each match lasts
@@ -70,10 +75,11 @@ public final class Game2048ControllerImpl implements Game2048Controller {
      * @throws NullPointerException if any argument is null
      */
     public Game2048ControllerImpl(final Game2048View view, final ScoreManager scoreManager,
-            final Runnable onBackToMenu, final Supplier<Game2048> gameFactory, final GameTimer timer,
-            final Executor saveExecutor, final Executor uiExecutor) {
+            final Supplier<String> playerName, final Runnable onBackToMenu, final Supplier<Game2048> gameFactory,
+            final GameTimer timer, final Executor saveExecutor, final Executor uiExecutor) {
         this.view = Objects.requireNonNull(view, "view cannot be null");
         this.scoreManager = Objects.requireNonNull(scoreManager, "scoreManager cannot be null");
+        this.playerName = Objects.requireNonNull(playerName, "playerName cannot be null");
         this.gameFactory = Objects.requireNonNull(gameFactory, "gameFactory cannot be null");
         this.timer = Objects.requireNonNull(timer, "timer cannot be null");
         this.saveExecutor = Objects.requireNonNull(saveExecutor, "saveExecutor cannot be null");
@@ -86,7 +92,7 @@ public final class Game2048ControllerImpl implements Game2048Controller {
         });
         this.view.onNewGameSelected(this::newGame);
         this.view.onUndoSelected(this::undo);
-        this.view.onSaveSelected(this::saveScore);
+        this.view.onRetrySaveSelected(this::saveScore);
         // il tick arriva dal thread del timer: la view si aggiorna solo sul thread grafico
         this.timer.onTick(elapsed -> this.uiExecutor.execute(this::showRunningTime));
         newGame();
@@ -109,6 +115,7 @@ public final class Game2048ControllerImpl implements Game2048Controller {
                 this.timer.stop();
                 this.view.showTime(this.timer.getElapsed());
                 this.view.showGameEnded(state);
+                saveScore();
             }
         }
     }
@@ -132,13 +139,13 @@ public final class Game2048ControllerImpl implements Game2048Controller {
     }
 
     @Override
-    public void saveScore(final String playerName) {
+    public void saveScore() {
         if (this.scoreSaved || this.saving || this.game.getState() == GameState2048.PLAYING) {
             return;
         }
         final GameRecordImpl record;
         try {
-            record = new GameRecordImpl(playerName, this.game.getScore(), GameType.GAME_2048,
+            record = new GameRecordImpl(this.playerName.get(), this.game.getScore(), GameType.GAME_2048,
                 this.game.getMoves(), this.timer.getElapsed().toSeconds(), LocalDateTime.now());
         } catch (final IllegalArgumentException e) {
             this.view.showSaveError(e.getMessage());
