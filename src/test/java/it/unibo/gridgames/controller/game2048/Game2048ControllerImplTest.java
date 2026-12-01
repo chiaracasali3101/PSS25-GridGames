@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -40,6 +41,7 @@ class Game2048ControllerImplTest {
     private static final int WINNING_SCORE = 2048;
     private static final long THIRTY_SECONDS = 30L;
     private static final String PLAYER = "Jacopo";
+    private static final String OTHER_PLAYER = "Chiara";
     private static final String DISK_ERROR = "disk full";
     private static final int[][] START = topRow(2, 2, 0, 0);
     private static final int[][] AFTER_LEFT = topRow(4, 0, 0, 0);
@@ -64,6 +66,8 @@ class Game2048ControllerImplTest {
     private final BackToMenu backToMenu = new BackToMenu();
     private final QueuedExecutor background = new QueuedExecutor();
     private final QueuedExecutor ui = new QueuedExecutor();
+    // nome scritto nel menu, letto dal controller a fine partita
+    private final AtomicReference<String> playerName = new AtomicReference<>(PLAYER);
 
     @Test
     void creationShowsTheFirstGame() {
@@ -139,8 +143,8 @@ class Game2048ControllerImplTest {
 
     @Test
     void theViewIsToldWhenTheGameIsLost() {
-        final Game2048Controller controller = new Game2048ControllerImpl(this.view, this.scores, this.backToMenu,
-            () -> new Game2048Impl(ONE_MOVE_FROM_GAME_OVER, board -> {
+        final Game2048Controller controller = new Game2048ControllerImpl(this.view, this.scores,
+            this.playerName::get, this.backToMenu, () -> new Game2048Impl(ONE_MOVE_FROM_GAME_OVER, board -> {
                 board.setValue(0, SIZE - 1, 2);
                 return Optional.empty();
             }), this.timer, Runnable::run, Runnable::run);
@@ -161,11 +165,10 @@ class Game2048ControllerImplTest {
     }
 
     @Test
-    void savedRecordDescribesTheFinishedGame() {
+    void theEndOfTheGameSavesTheScoreWithTheNameOfTheMenu() {
         final Game2048Controller controller = controllerOn(WINNABLE);
-        controller.move(Direction.LEFT);
 
-        controller.saveScore(PLAYER);
+        controller.move(Direction.LEFT);
 
         final GameRecordImpl saved = this.scores.saved.getFirst();
         assertEquals(PLAYER, saved.getPlayerName());
@@ -176,6 +179,16 @@ class Game2048ControllerImplTest {
     }
 
     @Test
+    void theNameIsReadWhenTheGameEnds() {
+        final Game2048Controller controller = controllerOn(WINNABLE);
+        this.playerName.set(OTHER_PLAYER);
+
+        controller.move(Direction.LEFT);
+
+        assertEquals(OTHER_PLAYER, this.scores.saved.getFirst().getPlayerName());
+    }
+
+    @Test
     void durationGoesFromTheFirstValidMoveToTheEndOfTheGame() {
         final Game2048Controller controller = controllerOn(WINNABLE_IN_TWO_MOVES);
         this.timer.advance(THIRTY_SECONDS);
@@ -183,10 +196,8 @@ class Game2048ControllerImplTest {
         this.timer.advance(THIRTY_SECONDS);
         controller.move(Direction.DOWN);
         this.timer.advance(THIRTY_SECONDS);
-        controller.move(Direction.LEFT);
-        this.timer.advance(THIRTY_SECONDS);
 
-        controller.saveScore(PLAYER);
+        controller.move(Direction.LEFT);
 
         assertEquals(THIRTY_SECONDS, this.scores.saved.getFirst().getDurationSeconds());
     }
@@ -199,7 +210,6 @@ class Game2048ControllerImplTest {
         this.timer.advance(THIRTY_SECONDS);
 
         controller.move(Direction.LEFT);
-        controller.saveScore(PLAYER);
 
         assertEquals(THIRTY_SECONDS, this.scores.saved.getFirst().getDurationSeconds());
     }
@@ -296,7 +306,7 @@ class Game2048ControllerImplTest {
     void savingWhilePlayingIsIgnored() {
         final Game2048Controller controller = controllerOn(START);
 
-        controller.saveScore(PLAYER);
+        controller.saveScore();
 
         assertTrue(this.scores.saved.isEmpty());
         assertFalse(this.view.scoreSaved);
@@ -307,8 +317,7 @@ class Game2048ControllerImplTest {
         final Game2048Controller controller = controllerOn(WINNABLE);
         controller.move(Direction.LEFT);
 
-        controller.saveScore(PLAYER);
-        controller.saveScore(PLAYER);
+        controller.saveScore();
 
         assertEquals(1, this.scores.saved.size());
     }
@@ -316,16 +325,15 @@ class Game2048ControllerImplTest {
     @Test
     void aFailedSaveIsReportedAndCanBeRetried() {
         final Game2048Controller controller = controllerOn(WINNABLE);
-        controller.move(Direction.LEFT);
         this.scores.failing = true;
 
-        controller.saveScore(PLAYER);
+        controller.move(Direction.LEFT);
 
         assertEquals(DISK_ERROR, this.view.saveError);
         assertFalse(this.view.scoreSaved);
 
         this.scores.failing = false;
-        controller.saveScore(PLAYER);
+        controller.saveScore();
 
         assertEquals(1, this.scores.saved.size());
         assertTrue(this.view.scoreSaved);
@@ -334,14 +342,15 @@ class Game2048ControllerImplTest {
     @Test
     void anInvalidNameIsReportedAndCanBeRetried() {
         final Game2048Controller controller = controllerOn(WINNABLE);
-        controller.move(Direction.LEFT);
+        this.playerName.set(" ");
 
-        controller.saveScore(" ");
+        controller.move(Direction.LEFT);
 
         assertFalse(this.view.saveError.isEmpty());
         assertTrue(this.scores.saved.isEmpty());
 
-        controller.saveScore(PLAYER);
+        this.playerName.set(PLAYER);
+        controller.saveScore();
 
         assertEquals(1, this.scores.saved.size());
     }
@@ -350,12 +359,10 @@ class Game2048ControllerImplTest {
     void aNewGameCanBeSavedAndTimedAgain() {
         final Game2048Controller controller = controllerOn(WINNABLE);
         controller.move(Direction.LEFT);
-        controller.saveScore(PLAYER);
         this.timer.advance(THIRTY_SECONDS);
 
         controller.newGame();
         controller.move(Direction.LEFT);
-        controller.saveScore(PLAYER);
 
         assertEquals(2, this.scores.saved.size());
         assertEquals(0L, this.scores.saved.getLast().getDurationSeconds());
@@ -421,11 +428,13 @@ class Game2048ControllerImplTest {
     }
 
     @Test
-    void theNameEnteredInTheViewSavesTheFinishedGame() {
+    void retryInTheViewSavesAgainAfterAFailure() {
         final Game2048Controller controller = controllerOn(WINNABLE);
+        this.scores.failing = true;
         controller.move(Direction.LEFT);
+        this.scores.failing = false;
 
-        this.view.saveListener.accept(PLAYER);
+        this.view.retryListener.run();
 
         assertEquals(PLAYER, this.scores.saved.getFirst().getPlayerName());
         assertTrue(this.view.scoreSaved);
@@ -434,9 +443,8 @@ class Game2048ControllerImplTest {
     @Test
     void theScoreIsWrittenInTheBackgroundAndShownOnTheUiThread() {
         final Game2048Controller controller = controllerWithQueuesOn(WINNABLE);
-        controller.move(Direction.LEFT);
 
-        controller.saveScore(PLAYER);
+        controller.move(Direction.LEFT);
 
         assertTrue(this.scores.saved.isEmpty());
         this.background.runAll();
@@ -449,10 +457,9 @@ class Game2048ControllerImplTest {
     @Test
     void aBackgroundFailureIsShownOnTheUiThread() {
         final Game2048Controller controller = controllerWithQueuesOn(WINNABLE);
-        controller.move(Direction.LEFT);
         this.scores.failing = true;
 
-        controller.saveScore(PLAYER);
+        controller.move(Direction.LEFT);
         this.background.runAll();
 
         assertTrue(this.view.saveError.isEmpty());
@@ -465,8 +472,7 @@ class Game2048ControllerImplTest {
         final Game2048Controller controller = controllerWithQueuesOn(WINNABLE);
         controller.move(Direction.LEFT);
 
-        controller.saveScore(PLAYER);
-        controller.saveScore(PLAYER);
+        controller.saveScore();
         this.background.runAll();
         this.ui.runAll();
 
@@ -477,7 +483,6 @@ class Game2048ControllerImplTest {
     void aSaveEndingAfterANewGameDoesNotAffectTheNewGame() {
         final Game2048Controller controller = controllerWithQueuesOn(WINNABLE);
         controller.move(Direction.LEFT);
-        controller.saveScore(PLAYER);
 
         controller.newGame();
         this.background.runAll();
@@ -485,7 +490,6 @@ class Game2048ControllerImplTest {
 
         assertFalse(this.view.scoreSaved);
         controller.move(Direction.LEFT);
-        controller.saveScore(PLAYER);
         this.background.runAll();
         this.ui.runAll();
         assertEquals(2, this.scores.saved.size());
@@ -495,33 +499,37 @@ class Game2048ControllerImplTest {
     @Test
     void nullArgumentsAreRejected() {
         final Supplier<Game2048> games = Game2048Impl::new;
+        final Supplier<String> name = () -> PLAYER;
+        final Runnable back = this.backToMenu;
         final Executor now = Runnable::run;
 
         assertThrows(NullPointerException.class,
-            () -> new Game2048ControllerImpl(null, this.scores, this.backToMenu, games, this.timer, now, now));
+            () -> new Game2048ControllerImpl(null, this.scores, name, back, games, this.timer, now, now));
         assertThrows(NullPointerException.class,
-            () -> new Game2048ControllerImpl(this.view, null, this.backToMenu, games, this.timer, now, now));
+            () -> new Game2048ControllerImpl(this.view, null, name, back, games, this.timer, now, now));
         assertThrows(NullPointerException.class,
-            () -> new Game2048ControllerImpl(this.view, this.scores, null, games, this.timer, now, now));
+            () -> new Game2048ControllerImpl(this.view, this.scores, null, back, games, this.timer, now, now));
         assertThrows(NullPointerException.class,
-            () -> new Game2048ControllerImpl(this.view, this.scores, this.backToMenu, null, this.timer, now, now));
+            () -> new Game2048ControllerImpl(this.view, this.scores, name, null, games, this.timer, now, now));
         assertThrows(NullPointerException.class,
-            () -> new Game2048ControllerImpl(this.view, this.scores, this.backToMenu, games, null, now, now));
+            () -> new Game2048ControllerImpl(this.view, this.scores, name, back, null, this.timer, now, now));
         assertThrows(NullPointerException.class,
-            () -> new Game2048ControllerImpl(this.view, this.scores, this.backToMenu, games, this.timer, null, now));
+            () -> new Game2048ControllerImpl(this.view, this.scores, name, back, games, null, now, now));
         assertThrows(NullPointerException.class,
-            () -> new Game2048ControllerImpl(this.view, this.scores, this.backToMenu, games, this.timer, now, null));
+            () -> new Game2048ControllerImpl(this.view, this.scores, name, back, games, this.timer, null, now));
+        assertThrows(NullPointerException.class,
+            () -> new Game2048ControllerImpl(this.view, this.scores, name, back, games, this.timer, now, null));
     }
 
     // partita reale sulla griglia data, senza tessere casuali; salvataggio immediato
     private Game2048Controller controllerOn(final int[][] grid) {
-        return new Game2048ControllerImpl(this.view, this.scores, this.backToMenu,
+        return new Game2048ControllerImpl(this.view, this.scores, this.playerName::get, this.backToMenu,
             () -> new Game2048Impl(grid, board -> Optional.empty()), this.timer, Runnable::run, Runnable::run);
     }
 
     // come controllerOn, ma il salvataggio e l'aggiornamento della view aspettano runAll()
     private Game2048Controller controllerWithQueuesOn(final int[][] grid) {
-        return new Game2048ControllerImpl(this.view, this.scores, this.backToMenu,
+        return new Game2048ControllerImpl(this.view, this.scores, this.playerName::get, this.backToMenu,
             () -> new Game2048Impl(grid, board -> Optional.empty()), this.timer, this.background, this.ui);
     }
 
@@ -549,7 +557,7 @@ class Game2048ControllerImplTest {
         private Runnable backListener = () -> { };
         private Runnable newGameListener = () -> { };
         private Runnable undoListener = () -> { };
-        private Consumer<String> saveListener = name -> { };
+        private Runnable retryListener = () -> { };
 
         @Override
         public void show() {
@@ -557,8 +565,8 @@ class Game2048ControllerImplTest {
         }
 
         @Override
-        public void onSaveSelected(final Consumer<String> listener) {
-            this.saveListener = listener;
+        public void onRetrySaveSelected(final Runnable listener) {
+            this.retryListener = listener;
         }
 
         @Override

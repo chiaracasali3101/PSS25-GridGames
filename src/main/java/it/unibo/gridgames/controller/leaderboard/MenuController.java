@@ -54,7 +54,8 @@ public class MenuController {
 
         //2048: il pulsante apre la schermata di gioco
         final Game2048Controller game2048Controller =
-            new Game2048ControllerImpl(this.scene, this.scoreManager, () -> this.scene.setRoot(this.view));
+            new Game2048ControllerImpl(this.scene, this.scoreManager, this.view::getPlayerName,
+                () -> this.scene.setRoot(this.view));
         this.view.setOn2048Selected(game2048Controller::start);
 
          //Gioco del 15: il pulsante apre la schermata di gioco
