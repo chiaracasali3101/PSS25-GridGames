@@ -60,7 +60,8 @@ public class MenuController {
 
          //Gioco del 15: il pulsante apre la schermata di gioco
          final FifteenController fifteenController =
-            new FifteenControllerImpl(this.scene, this.scoreManager, () -> this.scene.setRoot(this.view));
+            new FifteenControllerImpl(this.scene, this.scoreManager, this.view::getPlayerName,
+                () -> this.scene.setRoot(this.view));
         this.view.setOnFifteenSelected(fifteenController::start);
 
         this.scene.setRoot(this.view);
