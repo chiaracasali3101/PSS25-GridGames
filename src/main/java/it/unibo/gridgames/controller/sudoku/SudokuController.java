@@ -22,7 +22,7 @@ import javafx.scene.Scene;
  */
 // Il controller fa da "ponte": riceve i clic dalle viste, chiede al model (SudokuGame)
 // cosa succede e poi dice alle viste cosa mostrare. Vista e model non si parlano mai.
-public class SudokuController {
+public final class SudokuController {
 
     // serve per scrivere i messaggi di errore (per esempio se il salvataggio fallisce)
     private static final Logger LOGGER = Logger.getLogger(SudokuController.class.getName());
@@ -83,22 +83,19 @@ public class SudokuController {
 
         // mostra la schermata con la griglia
         this.scene.setRoot(this.sudokuView);
-
-        // --- SIMULAZIONE FINE PARTITA (da rimuovere al passo 4) ---
-        this.saveGameRecord("TestSudoku", 1500, 24, 180L);
-        this.saveGameRecord("TestSudoku", 2000, 12, 12L);
     }
 
     // chiamato quando il giocatore clicca un numero da 1 a 9
     private void play(final int value) {
-        // chiede alla vista quale cella è stata scelta
+        // chiede alla vista quale riga è stata scelta
         final int row = this.sudokuView.getSelectedRow();
-        final int col = this.sudokuView.getSelectedCol();
 
         // nessuna cella scelta: non fare niente
         if (row < 0) {
             return;
         }
+        // la colonna la chiediamo solo adesso, quando serve davvero
+        final int col = this.sudokuView.getSelectedCol();
 
         // chiede al model di fare la mossa: il model controlla se il numero è giusto
         final MoveResult result = this.game.play(new Position(row, col), value);
