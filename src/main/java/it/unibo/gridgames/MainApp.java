@@ -4,10 +4,10 @@ import it.unibo.gridgames.controller.leaderboard.MenuController;
 import it.unibo.gridgames.persistence.ScoreManager;
 import it.unibo.gridgames.persistence.ScoreManagerImpl;
 import it.unibo.gridgames.view.menu.MainAppView;
+import it.unibo.gridgames.controller.ControllerConstants;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import it.unibo.gridgames.controller.ControllerConstants;
 
 /**
  * The main application class for the GridGames project.
@@ -15,13 +15,13 @@ import it.unibo.gridgames.controller.ControllerConstants;
 public final class MainApp extends Application {
 
     /**
-     * Button handlers are set up to print messages to the console when the corresponding buttons are clicked. 
+     * Button handlers are set up to print messages to the console when the corresponding buttons are clicked.
      */
     @Override
     public void start(final Stage stage) {
         final MainAppView view = new MainAppView();
-        final Scene scene = new Scene(view, 
-            ControllerConstants.WINDOW_WIDTH.getValue(), 
+        final Scene scene = new Scene(view,
+            ControllerConstants.WINDOW_WIDTH.getValue(),
             ControllerConstants.WINDOW_HEIGHT.getValue());
         final ScoreManager scoreManager = new ScoreManagerImpl();
         new MenuController(view, scene, scoreManager);

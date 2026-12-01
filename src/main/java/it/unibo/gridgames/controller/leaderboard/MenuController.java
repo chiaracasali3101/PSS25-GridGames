@@ -15,7 +15,7 @@ import it.unibo.gridgames.view.menu.MainAppView;
 /**
  * Controller for handling main menu navigation.
  */
-public class MenuController {
+public final class MenuController {
     private final MainAppView view;
     private final Scene scene;
     private final ScoreManager scoreManager;
@@ -58,8 +58,8 @@ public class MenuController {
                 () -> this.scene.setRoot(this.view));
         this.view.setOn2048Selected(game2048Controller::start);
 
-         //Gioco del 15: il pulsante apre la schermata di gioco
-         final FifteenController fifteenController =
+        //Gioco del 15: il pulsante apre la schermata di gioco
+        final FifteenController fifteenController =
             new FifteenControllerImpl(this.scene, this.scoreManager, this.view::getPlayerName,
                 () -> this.scene.setRoot(this.view));
         this.view.setOnFifteenSelected(fifteenController::start);
