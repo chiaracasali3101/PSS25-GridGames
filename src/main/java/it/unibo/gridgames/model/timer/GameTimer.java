@@ -9,6 +9,8 @@ import java.util.function.Consumer;
  * <p>All the methods can be called from any thread. A call that does not apply to the current
  * state of the timer is ignored.
  */
+
+// cronometro comune ai tre giochi
 public interface GameTimer {
 
     /**
@@ -29,6 +31,8 @@ public interface GameTimer {
     /**
      * Stops the measure and keeps the time reached, ending the background activity of the timer.
      */
+
+    // ferma il cronometro ma il tempo resta leggibile (serve a fine partita)
     void stop();
 
     /**
@@ -59,5 +63,7 @@ public interface GameTimer {
      * @param listener the action, which receives the elapsed time
      * @throws IllegalArgumentException if the action is null
      */
+
+    // azione chiamata ogni secondo, la usa la view per aggiornare il tempo
     void onTick(Consumer<Duration> listener);
 }

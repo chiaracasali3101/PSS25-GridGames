@@ -9,7 +9,7 @@ public interface FifteenBoard {
     int SIZE = 4;
 
     /** Value of the empty cell. */
-    int EMPTY = 0;
+    int EMPTY = 0; // la casella vuota vale 0
 
     /**
      * Returns the value of a cell.
@@ -56,6 +56,8 @@ public interface FifteenBoard {
      * @return true if a tile moved, false if no tile can slide that way
      * @throws IllegalArgumentException if the direction is null
      */
+
+    // mossa con le frecce
     boolean move(Direction direction);
 
     /**
@@ -66,6 +68,8 @@ public interface FifteenBoard {
      * @return true if the tile moved, false if it is not adjacent to the empty cell
      * @throws IllegalArgumentException if the cell is outside the board
      */
+
+    // mossa con il click sulla tessera
     boolean moveTile(int row, int column);
 
     /**

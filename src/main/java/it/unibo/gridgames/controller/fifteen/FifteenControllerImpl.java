@@ -43,12 +43,14 @@ public final class FifteenControllerImpl implements FifteenController {
      * @param onBack the action that leaves the game screen
      * @throws IllegalArgumentException if an argument is null
      */
+
+    // costruttore usato dal MenuController
     public FifteenControllerImpl(final Scene scene, final ScoreManager scoreManager, final Runnable onBack) {
         this(
             new FifteenViewImpl(scene),
             new FifteenGameImpl(new FifteenShufflerImpl(RandomGenerator.getDefault())),
             new GameTimerImpl(),
-            Platform::runLater,
+            Platform::runLater, // i tick arrivano da un altro thread, la grafica va aggiornata su quello di JavaFX
             scoreManager,
             onBack
         );
@@ -82,13 +84,18 @@ public final class FifteenControllerImpl implements FifteenController {
         this.timer = timer;
         this.uiExecutor = uiExecutor;
         this.scoreManager = scoreManager;
+
+        // collego i comandi della view ai metodi del controller
         this.view.onTileSelected(this::moveTile);
         this.view.onDirectionSelected(this::move);
         this.view.onNewGameSelected(this::startNewGame);
+        //tasto indietro: la partita viene abbandonata
         this.view.onBackSelected(() -> {
             this.timer.reset();
             onBack.run();
         });
+        // chiusura della finestra: fermo il cronometro, così termina anche il suo thread
+        this.view.onWindowClosed(this.timer::stop);
         this.timer.onTick(elapsed -> this.uiExecutor.execute(this::showRunningTime));
     }
 
@@ -98,6 +105,7 @@ public final class FifteenControllerImpl implements FifteenController {
         this.view.show();
     }
 
+    // nuova griglia, contatori a zero e cronometro che riparte
     private void startNewGame() {
         this.game.newGame();
         this.timer.reset();
@@ -119,13 +127,14 @@ public final class FifteenControllerImpl implements FifteenController {
         if (moved) {
             handleMove();
         } else if (this.game.getState() == FifteenGameState.PLAYING) {
-            this.view.showIllegalMove();
+            this.view.showIllegalMove(); // mossa non valida, la partita continua
         }
     }
 
     private void handleMove() {
         this.view.showBoard(this.game.getTiles());
         this.view.showMoves(this.game.getMoveCount());
+        // vittoria: fermo il tempo e chiedo il nome per la classifica
         if (this.game.getState() == FifteenGameState.WON) {
             this.timer.stop();
             this.view.showTime(this.timer.getElapsed());
@@ -134,11 +143,12 @@ public final class FifteenControllerImpl implements FifteenController {
         }
     }
 
-    // The result is fixed now, because the name can arrive when another game has already started.
+    // mosse e secondi li fisso adesso, perché il nome può arrivare quando è già partita un'altra partita
     private void askPlayerName(final int moves, final long seconds) {
         this.view.askPlayerName(name -> saveResult(name, moves, seconds));
     }
 
+    // salva il risultato nella classifica, se il nome non va bene lo richiede
     private void saveResult(final String name, final int moves, final long seconds) {
         final GameRecordImpl result;
         try {
@@ -164,7 +174,7 @@ public final class FifteenControllerImpl implements FifteenController {
         }
     }
 
-    // A tick can be handled after the end of its game, when the timer no longer runs.
+    // un tick può arrivare dopo la fine della partita, quando il cronometro è già fermo
     private void showRunningTime() {
         if (this.timer.isRunning()) {
             this.view.showTime(this.timer.getElapsed());

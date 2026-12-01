@@ -8,7 +8,8 @@ import java.util.function.Consumer;
 /**
  * The screen of the Game of Fifteen, as seen by its controller.
  *
- * <p>The view shows what it is told and reports the user input, without taking game decisions.
+ * <p>The view shows what it is told and reports the user input and the closing of the window,
+ * without taking game decisions.
  * All the methods must be called on the thread of the graphical toolkit.
  */
 public interface FifteenView {
@@ -58,6 +59,8 @@ public interface FifteenView {
      *
      * @param listener the action called at most once, which receives the name entered
      */
+
+    // finestra per inserire il nome a fine partita
     void askPlayerName(Consumer<String> listener);
 
     /**
@@ -69,6 +72,8 @@ public interface FifteenView {
      * Tells the user that the result could not be saved.
      */
     void showSaveError();
+
+    // metodi per collegare i comandi dell'utente al controller
 
     /**
      * Sets the action called when the user selects a tile.
@@ -97,4 +102,13 @@ public interface FifteenView {
      * @param listener the action
      */
     void onBackSelected(Runnable listener);
+
+    /**
+     * Sets the action called when the window of the application is closed.
+     *
+     * @param listener the action
+     */
+
+    // serve al controller per fermare il cronometro quando si chiude l'applicazione
+    void onWindowClosed(Runnable listener);
 }
