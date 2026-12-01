@@ -53,22 +53,6 @@ public interface FifteenView {
     void showIllegalMove();
 
     /**
-     * Asks the user for a name to save the result under.
-     *
-     * <p>The user can decline, in which case the action is never called.
-     *
-     * @param listener the action called at most once, which receives the name entered
-     */
-
-    // finestra per inserire il nome a fine partita
-    void askPlayerName(Consumer<String> listener);
-
-    /**
-     * Tells the user that the name entered cannot be used.
-     */
-    void showInvalidPlayerName();
-
-    /**
      * Tells the user that the result could not be saved.
      */
     void showSaveError();
