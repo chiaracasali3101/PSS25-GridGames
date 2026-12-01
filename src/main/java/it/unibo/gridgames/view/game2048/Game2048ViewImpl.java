@@ -27,9 +27,11 @@ import javafx.scene.layout.VBox;
 public final class Game2048ViewImpl extends BorderPane implements Game2048View {
 
     private static final double MARGIN = 10;
+    private static final double FOOTER_BUTTON_WIDTH = 120;
     private static final long SECONDS_PER_MINUTE = 60;
+    // stesso stile del bottone "Indietro" del Sudoku, comune a tutte le schermate
     private static final String BUTTON_STYLE =
-        "-fx-background-color: #e67e22; -fx-text-fill: white; -fx-background-radius: 8;";
+        "-fx-background-color: darkorange; -fx-text-fill: white; -fx-font-weight: bold;";
     private static final String INFO_STYLE = "-fx-font-size: 16;";
     private static final String MESSAGE_STYLE = "-fx-font-size: 16; -fx-font-weight: bold;";
     private static final String LISTENER_NO_NULL = "listener cannot be null";
@@ -40,9 +42,9 @@ public final class Game2048ViewImpl extends BorderPane implements Game2048View {
     private final Label time = new Label();
     private final Label message = new Label();
     private final Label saveStatus = new Label();
-    private final Button backButton = createButton("← Menu");
+    private final Button backButton = createButton("Indietro");
     private final Button newGameButton = createButton("Nuova partita");
-    private final Button undoButton = createButton("Annulla");
+    private final Button undoButton = createButton("Undo");
     private final Button retryButton = createButton("Riprova");
     private Consumer<Direction> directionListener = direction -> { };
 
@@ -60,11 +62,14 @@ public final class Game2048ViewImpl extends BorderPane implements Game2048View {
         this.message.setStyle(MESSAGE_STYLE);
         this.saveStatus.setStyle(INFO_STYLE);
         setRetryVisible(false);
+        // "Indietro" in alto a sinistra, come nelle altre schermate
+        final HBox backBar = new HBox(this.backButton);
+        backBar.setAlignment(Pos.CENTER_LEFT);
         final HBox stats = new HBox(MARGIN, this.info, this.time);
         stats.setAlignment(Pos.CENTER);
         final HBox saveBox = new HBox(MARGIN, this.saveStatus, this.retryButton);
         saveBox.setAlignment(Pos.CENTER);
-        final VBox top = new VBox(MARGIN, stats, this.message, saveBox);
+        final VBox top = new VBox(MARGIN, backBar, stats, this.message, saveBox);
         top.setAlignment(Pos.CENTER);
         top.setPadding(new Insets(MARGIN));
         this.setTop(top);
@@ -139,8 +144,11 @@ public final class Game2048ViewImpl extends BorderPane implements Game2048View {
         setRetryVisible(true);
     }
 
+    // i due bottoni in basso hanno la stessa larghezza, l'altezza è già quella di "Indietro"
     private HBox createFooter() {
-        final HBox footer = new HBox(MARGIN, this.backButton, this.newGameButton, this.undoButton);
+        this.newGameButton.setPrefWidth(FOOTER_BUTTON_WIDTH);
+        this.undoButton.setPrefWidth(FOOTER_BUTTON_WIDTH);
+        final HBox footer = new HBox(MARGIN, this.newGameButton, this.undoButton);
         footer.setAlignment(Pos.CENTER);
         footer.setPadding(new Insets(MARGIN));
         return footer;

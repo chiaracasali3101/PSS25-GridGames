@@ -16,6 +16,7 @@ import it.unibo.gridgames.view.fifteen.FifteenViewImpl;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.concurrent.Executor;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.random.RandomGenerator;
@@ -34,24 +35,32 @@ public final class FifteenControllerImpl implements FifteenController {
     private final GameTimer timer;
     private final Executor uiExecutor;
     private final ScoreManager scoreManager;
+    private final Supplier<String> playerName;
 
     /**
      * Creates a controller with the real screen, game and timer, ready to be used by the menu.
      *
      * @param scene the scene of the application, where the game is shown
      * @param scoreManager saves the results of the won games
+     * @param playerName gives the name entered in the menu, read at the end of each won game
      * @param onBack the action that leaves the game screen
      * @throws IllegalArgumentException if an argument is null
      */
 
     // costruttore usato dal MenuController
-    public FifteenControllerImpl(final Scene scene, final ScoreManager scoreManager, final Runnable onBack) {
+    public FifteenControllerImpl(
+        final Scene scene,
+        final ScoreManager scoreManager,
+        final Supplier<String> playerName,
+        final Runnable onBack
+    ) {
         this(
             new FifteenViewImpl(scene),
             new FifteenGameImpl(new FifteenShufflerImpl(RandomGenerator.getDefault())),
             new GameTimerImpl(),
             Platform::runLater, // i tick arrivano da un altro thread, la grafica va aggiornata su quello di JavaFX
             scoreManager,
+            playerName,
             onBack
         );
     }
@@ -64,6 +73,7 @@ public final class FifteenControllerImpl implements FifteenController {
      * @param timer the timer that measures each game
      * @param uiExecutor runs an action on the thread of the graphical toolkit
      * @param scoreManager saves the results of the won games
+     * @param playerName gives the name entered in the menu, read at the end of each won game
      * @param onBack the action that leaves the game screen
      * @throws IllegalArgumentException if an argument is null
      */
@@ -73,10 +83,11 @@ public final class FifteenControllerImpl implements FifteenController {
         final GameTimer timer,
         final Executor uiExecutor,
         final ScoreManager scoreManager,
+        final Supplier<String> playerName,
         final Runnable onBack
     ) {
         if (view == null || game == null || timer == null || uiExecutor == null || scoreManager == null
-            || onBack == null) {
+            || playerName == null || onBack == null) {
             throw new IllegalArgumentException("The arguments must not be null");
         }
         this.view = view;
@@ -84,6 +95,7 @@ public final class FifteenControllerImpl implements FifteenController {
         this.timer = timer;
         this.uiExecutor = uiExecutor;
         this.scoreManager = scoreManager;
+        this.playerName = playerName;
 
         // collego i comandi della view ai metodi del controller
         this.view.onTileSelected(this::moveTile);
@@ -134,26 +146,21 @@ public final class FifteenControllerImpl implements FifteenController {
     private void handleMove() {
         this.view.showBoard(this.game.getTiles());
         this.view.showMoves(this.game.getMoveCount());
-        // vittoria: fermo il tempo e chiedo il nome per la classifica
+        // vittoria: fermo il tempo e salvo subito il risultato in classifica
         if (this.game.getState() == FifteenGameState.WON) {
             this.timer.stop();
             this.view.showTime(this.timer.getElapsed());
             this.view.showVictory();
-            askPlayerName(this.game.getMoveCount(), this.timer.getElapsed().toSeconds());
+            saveResult(this.game.getMoveCount(), this.timer.getElapsed().toSeconds());
         }
     }
 
-    // mosse e secondi li fisso adesso, perché il nome può arrivare quando è già partita un'altra partita
-    private void askPlayerName(final int moves, final long seconds) {
-        this.view.askPlayerName(name -> saveResult(name, moves, seconds));
-    }
-
-    // salva il risultato nella classifica, se il nome non va bene lo richiede
-    private void saveResult(final String name, final int moves, final long seconds) {
+    // salva il risultato nella classifica con il nome scritto nel menu, senza chiedere niente
+    private void saveResult(final int moves, final long seconds) {
         final GameRecordImpl result;
         try {
             result = new GameRecordImpl(
-                name,
+                this.playerName.get(),
                 FifteenScore.compute(moves),
                 GameType.PUZZLE_15,
                 moves,
@@ -161,9 +168,9 @@ public final class FifteenControllerImpl implements FifteenController {
                 LocalDateTime.now()
             );
         } catch (final IllegalArgumentException e) {
-            LOGGER.log(Level.FINE, "Player name refused", e);
-            this.view.showInvalidPlayerName();
-            askPlayerName(moves, seconds);
+            // il menu accetta anche nomi con la virgola, che la classifica rifiuta
+            LOGGER.log(Level.WARNING, "Player name refused", e);
+            this.view.showSaveError();
             return;
         }
         try {

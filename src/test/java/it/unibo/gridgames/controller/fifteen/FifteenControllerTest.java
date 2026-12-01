@@ -26,6 +26,7 @@ import java.util.Queue;
 import java.util.concurrent.Executor;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -60,7 +61,9 @@ class FifteenControllerTest {
     private static final Duration PLAYED_LATER = Duration.ofSeconds(9);
     private static final Duration PLAYED_WITH_FRACTION = Duration.ofMillis(7_900);
     private static final long PLAYED_SECONDS = 7L;
+    // nomi scritti nel menu
     private static final String PLAYER = "Martina";
+    private static final String OTHER_PLAYER = "Chiara";
 
     // messaggi usati in più test
     private static final String NULL_ARGUMENT = "Deve lanciare IllegalArgumentException se un argomento è nullo";
@@ -79,13 +82,15 @@ class FifteenControllerTest {
     private static final String SAVED_MOVES = "Le mosse salvate non corrispondono";
     private static final String SAVED_SECONDS = "I secondi salvati non corrispondono";
     private static final String TIME_NOT_UPDATED = "Il tempo non deve essere aggiornato";
-    private static final String TWO_REQUESTS = "Il nome deve essere chiesto due volte";
+    private static final String SAVED_PLAYER = "Il nome del giocatore non corrisponde";
 
     private FakeView view;
     private FakeTimer timer;
     private FakeScoreManager scoreManager;
     private QueuedExecutor uiExecutor;
     private int backCalls;
+    // il nome che il menu darebbe in questo momento
+    private String menuName = PLAYER;
     private FifteenController controller;
 
     /**
@@ -103,6 +108,7 @@ class FifteenControllerTest {
             this.timer,
             this.uiExecutor,
             this.scoreManager,
+            () -> this.menuName,
             () -> this.backCalls++
         );
     }
@@ -113,24 +119,28 @@ class FifteenControllerTest {
     @Test
     void nullArgumentsAreRejected() {
         final FifteenGame game = newGame();
+        final Supplier<String> name = () -> PLAYER;
         final Runnable onBack = () -> { };
         assertThrows(IllegalArgumentException.class,
-            () -> new FifteenControllerImpl(null, game, this.timer, this.uiExecutor, this.scoreManager, onBack),
+            () -> new FifteenControllerImpl(null, game, this.timer, this.uiExecutor, this.scoreManager, name, onBack),
             NULL_ARGUMENT);
         assertThrows(IllegalArgumentException.class,
-            () -> new FifteenControllerImpl(this.view, null, this.timer, this.uiExecutor, this.scoreManager, onBack),
+            () -> new FifteenControllerImpl(this.view, null, this.timer, this.uiExecutor, this.scoreManager, name, onBack),
             NULL_ARGUMENT);
         assertThrows(IllegalArgumentException.class,
-            () -> new FifteenControllerImpl(this.view, game, null, this.uiExecutor, this.scoreManager, onBack),
+            () -> new FifteenControllerImpl(this.view, game, null, this.uiExecutor, this.scoreManager, name, onBack),
             NULL_ARGUMENT);
         assertThrows(IllegalArgumentException.class,
-            () -> new FifteenControllerImpl(this.view, game, this.timer, null, this.scoreManager, onBack),
+            () -> new FifteenControllerImpl(this.view, game, this.timer, null, this.scoreManager, name, onBack),
             NULL_ARGUMENT);
         assertThrows(IllegalArgumentException.class,
-            () -> new FifteenControllerImpl(this.view, game, this.timer, this.uiExecutor, null, onBack),
+            () -> new FifteenControllerImpl(this.view, game, this.timer, this.uiExecutor, null, name, onBack),
             NULL_ARGUMENT);
         assertThrows(IllegalArgumentException.class,
-            () -> new FifteenControllerImpl(this.view, game, this.timer, this.uiExecutor, this.scoreManager, null),
+            () -> new FifteenControllerImpl(this.view, game, this.timer, this.uiExecutor, this.scoreManager, null, onBack),
+            NULL_ARGUMENT);
+        assertThrows(IllegalArgumentException.class,
+            () -> new FifteenControllerImpl(this.view, game, this.timer, this.uiExecutor, this.scoreManager, name, null),
             NULL_ARGUMENT);
     }
 
@@ -416,48 +426,38 @@ class FifteenControllerTest {
     }
 
     /**
-     * Tests that the name is asked only once after the victory.
+     * Tests that the victory saves the record once, after the move that wins.
      */
     @Test
-    void victoryAsksForThePlayerNameOnce() {
+    void victorySavesTheRecordOnce() {
         this.controller.start();
         this.view.selectTile(LAST, LAST);
         this.view.selectTile(LAST, EMPTY_COLUMN);
-        assertEquals(1, this.view.nameRequests, "Il nome deve essere chiesto una volta");
+        assertEquals(1, this.scoreManager.saved.size(), "Il record deve essere salvato una volta");
     }
 
     /**
-     * Tests that the name is not asked while the game is not won.
+     * Tests that nothing is saved while the game is not won.
      */
     @Test
-    void movesThatDoNotWinDoNotAskForTheName() {
+    void movesThatDoNotWinSaveNothing() {
         this.controller.start();
         this.view.selectTile(LAST, FOURTEEN_COLUMN);
         this.view.selectTile(0, 0);
-        assertEquals(0, this.view.nameRequests, "Il nome non deve essere chiesto");
-    }
-
-    /**
-     * Tests that nothing is saved until the player enters the name.
-     */
-    @Test
-    void nothingIsSavedBeforeTheNameIsEntered() {
-        winGame(PLAYED);
         assertTrue(this.scoreManager.saved.isEmpty(), NOTHING_SAVED);
     }
 
     /**
-     * Tests that the entered name saves the record of the won game.
+     * Tests that the record of the won game is saved with the name entered in the menu, without asking anything.
      */
     @Test
-    void enteredNameSavesTheRecordOfTheGame() {
-        winGame(PLAYED);
+    void victorySavesTheRecordOfTheGame() {
         final LocalDateTime before = LocalDateTime.now();
-        this.view.enterName(PLAYER);
+        winGame(PLAYED);
         final LocalDateTime after = LocalDateTime.now();
         assertEquals(1, this.scoreManager.saved.size(), "Deve essere salvato un record");
         final GameRecordImpl record = this.scoreManager.saved.getFirst();
-        assertEquals(PLAYER, record.getPlayerName(), "Il nome del giocatore non corrisponde");
+        assertEquals(PLAYER, record.getPlayerName(), SAVED_PLAYER);
         assertEquals(GameType.PUZZLE_15, record.getGameType(), "Il gioco deve essere il Gioco del 15");
         assertEquals(1, record.getMoves(), SAVED_MOVES);
         assertEquals(PLAYED_SECONDS, record.getDurationSeconds(), SAVED_SECONDS);
@@ -473,40 +473,41 @@ class FifteenControllerTest {
     @Test
     void savedDurationIsInWholeSeconds() {
         winGame(PLAYED_WITH_FRACTION);
-        this.view.enterName(PLAYER);
         assertEquals(PLAYED_SECONDS, this.scoreManager.saved.getFirst().getDurationSeconds(),
             "La durata deve essere in secondi interi");
     }
 
     /**
-     * Tests that a name entered after starting a new game saves the game that was won.
+     * Tests that the name is read from the menu at every victory, so a new name is used from the next game.
      */
     @Test
-    void nameEnteredAfterANewGameSavesTheFinishedGame() {
+    void nameIsReadFromTheMenuAtEveryVictory() {
         winGame(PLAYED);
+        // il giocatore cambia nome nel menu prima della partita dopo
+        this.menuName = OTHER_PLAYER;
         this.view.selectNewGame();
-        this.view.selectTile(LAST, FOURTEEN_COLUMN);
         this.timer.elapsed = PLAYED_LATER;
-        this.view.enterName(PLAYER);
-        final GameRecordImpl record = this.scoreManager.saved.getFirst();
-        assertEquals(1, record.getMoves(), SAVED_MOVES);
-        assertEquals(PLAYED_SECONDS, record.getDurationSeconds(), SAVED_SECONDS);
+        this.view.selectTile(LAST, LAST);
+        assertEquals(2, this.scoreManager.saved.size(), "Devono essere salvati due record");
+        assertEquals(PLAYER, this.scoreManager.saved.getFirst().getPlayerName(), SAVED_PLAYER);
+        assertEquals(OTHER_PLAYER, this.scoreManager.saved.getLast().getPlayerName(), SAVED_PLAYER);
+        assertEquals(PLAYED_SECONDS, this.scoreManager.saved.getFirst().getDurationSeconds(), SAVED_SECONDS);
+        assertEquals(PLAYED_LATER.toSeconds(), this.scoreManager.saved.getLast().getDurationSeconds(),
+            SAVED_SECONDS);
     }
 
     /**
-     * Tests that a blank name is refused and asked again.
+     * Tests that a name that cannot be saved is reported and the game can go on.
      */
     @Test
-    void blankNameIsRefusedAndAskedAgain() {
-        checkRefusedName("   ");
-    }
-
-    /**
-     * Tests that a name with a comma is refused and asked again.
-     */
-    @Test
-    void nameWithACommaIsRefusedAndAskedAgain() {
-        checkRefusedName("Mar,tina");
+    void invalidMenuNameIsReportedWithoutStoppingTheApplication() {
+        // il menu non controlla le virgole, che la classifica non accetta
+        this.menuName = "Mar,tina";
+        winGame(PLAYED);
+        assertTrue(this.scoreManager.saved.isEmpty(), NOTHING_SAVED);
+        assertEquals(1, this.view.saveErrors, "Il nome non valido deve essere segnalato");
+        this.view.selectNewGame();
+        assertTrue(this.timer.isRunning(), "Dopo l'errore si deve poter giocare ancora");
     }
 
     /**
@@ -516,7 +517,6 @@ class FifteenControllerTest {
     void saveFailureIsReportedWithoutStoppingTheApplication() {
         this.scoreManager.failing = true;
         winGame(PLAYED);
-        this.view.enterName(PLAYER);
         assertEquals(1, this.view.saveErrors, "L'errore di salvataggio deve essere mostrato");
         assertTrue(this.scoreManager.saved.isEmpty(), NOTHING_SAVED);
         this.view.selectNewGame();
@@ -529,9 +529,7 @@ class FifteenControllerTest {
     @Test
     void successfulSaveReportsNoError() {
         winGame(PLAYED);
-        this.view.enterName(PLAYER);
         assertEquals(0, this.view.saveErrors, "Non deve essere mostrato nessun errore di salvataggio");
-        assertEquals(0, this.view.invalidNames, "Il nome non deve essere segnalato come non valido");
     }
 
     /**
@@ -560,18 +558,6 @@ class FifteenControllerTest {
         this.controller.start();
         this.timer.elapsed = played;
         this.view.selectTile(LAST, LAST);
-    }
-
-    // il nome sbagliato non viene salvato, il nome giusto sì
-    private void checkRefusedName(final String name) {
-        winGame(PLAYED);
-        this.view.enterName(name);
-        assertTrue(this.scoreManager.saved.isEmpty(), NOTHING_SAVED);
-        assertEquals(1, this.view.invalidNames, "Il nome deve essere segnalato come non valido");
-        assertEquals(2, this.view.nameRequests, TWO_REQUESTS);
-        this.view.enterName(PLAYER);
-        assertEquals(1, this.scoreManager.saved.size(), "Con il nome giusto il record deve essere salvato");
-        assertEquals(2, this.view.nameRequests, TWO_REQUESTS);
     }
 
     private static FifteenGame newGame() {
@@ -698,11 +684,8 @@ class FifteenControllerTest {
         private Duration time;
         private int timeUpdates;
         private int victories;
-        private int nameRequests;
-        private int invalidNames;
         private int saveErrors;
         private int illegalMoves;
-        private Consumer<String> onName = name -> { };
         private BiConsumer<Integer, Integer> onTile = (row, column) -> { };
         private Consumer<Direction> onDirection = direction -> { };
         private Runnable onNewGame = () -> { };
@@ -723,10 +706,6 @@ class FifteenControllerTest {
 
         void selectBack() {
             this.onBack.run();
-        }
-
-        void enterName(final String name) {
-            this.onName.accept(name);
         }
 
         // simula la chiusura della finestra con la X
@@ -764,17 +743,6 @@ class FifteenControllerTest {
         @Override
         public void showIllegalMove() {
             this.illegalMoves++;
-        }
-
-        @Override
-        public void askPlayerName(final Consumer<String> listener) {
-            this.onName = listener;
-            this.nameRequests++;
-        }
-
-        @Override
-        public void showInvalidPlayerName() {
-            this.invalidNames++;
         }
 
         @Override
