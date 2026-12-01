@@ -16,6 +16,7 @@ import it.unibo.gridgames.view.fifteen.FifteenViewImpl;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.concurrent.Executor;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.random.RandomGenerator;
@@ -28,32 +29,38 @@ import javafx.scene.Scene;
 public final class FifteenControllerImpl implements FifteenController {
 
     private static final Logger LOGGER = Logger.getLogger(FifteenControllerImpl.class.getName());
-    // nome con cui vanno in classifica tutte le partite vinte, lo stesso predefinito del menu
-    private static final String PLAYER_NAME = "Player";
 
     private final FifteenView view;
     private final FifteenGame game;
     private final GameTimer timer;
     private final Executor uiExecutor;
     private final ScoreManager scoreManager;
+    private final Supplier<String> playerName;
 
     /**
      * Creates a controller with the real screen, game and timer, ready to be used by the menu.
      *
      * @param scene the scene of the application, where the game is shown
      * @param scoreManager saves the results of the won games
+     * @param playerName gives the name entered in the menu, read at the end of each won game
      * @param onBack the action that leaves the game screen
      * @throws IllegalArgumentException if an argument is null
      */
 
     // costruttore usato dal MenuController
-    public FifteenControllerImpl(final Scene scene, final ScoreManager scoreManager, final Runnable onBack) {
+    public FifteenControllerImpl(
+        final Scene scene,
+        final ScoreManager scoreManager,
+        final Supplier<String> playerName,
+        final Runnable onBack
+    ) {
         this(
             new FifteenViewImpl(scene),
             new FifteenGameImpl(new FifteenShufflerImpl(RandomGenerator.getDefault())),
             new GameTimerImpl(),
             Platform::runLater, // i tick arrivano da un altro thread, la grafica va aggiornata su quello di JavaFX
             scoreManager,
+            playerName,
             onBack
         );
     }
@@ -66,6 +73,7 @@ public final class FifteenControllerImpl implements FifteenController {
      * @param timer the timer that measures each game
      * @param uiExecutor runs an action on the thread of the graphical toolkit
      * @param scoreManager saves the results of the won games
+     * @param playerName gives the name entered in the menu, read at the end of each won game
      * @param onBack the action that leaves the game screen
      * @throws IllegalArgumentException if an argument is null
      */
@@ -75,10 +83,11 @@ public final class FifteenControllerImpl implements FifteenController {
         final GameTimer timer,
         final Executor uiExecutor,
         final ScoreManager scoreManager,
+        final Supplier<String> playerName,
         final Runnable onBack
     ) {
         if (view == null || game == null || timer == null || uiExecutor == null || scoreManager == null
-            || onBack == null) {
+            || playerName == null || onBack == null) {
             throw new IllegalArgumentException("The arguments must not be null");
         }
         this.view = view;
@@ -86,6 +95,7 @@ public final class FifteenControllerImpl implements FifteenController {
         this.timer = timer;
         this.uiExecutor = uiExecutor;
         this.scoreManager = scoreManager;
+        this.playerName = playerName;
 
         // collego i comandi della view ai metodi del controller
         this.view.onTileSelected(this::moveTile);
@@ -145,16 +155,24 @@ public final class FifteenControllerImpl implements FifteenController {
         }
     }
 
-    // salva il risultato nella classifica senza chiedere il nome
+    // salva il risultato nella classifica con il nome scritto nel menu, senza chiedere niente
     private void saveResult(final int moves, final long seconds) {
-        final GameRecordImpl result = new GameRecordImpl(
-            PLAYER_NAME,
-            FifteenScore.compute(moves),
-            GameType.PUZZLE_15,
-            moves,
-            seconds,
-            LocalDateTime.now()
-        );
+        final GameRecordImpl result;
+        try {
+            result = new GameRecordImpl(
+                this.playerName.get(),
+                FifteenScore.compute(moves),
+                GameType.PUZZLE_15,
+                moves,
+                seconds,
+                LocalDateTime.now()
+            );
+        } catch (final IllegalArgumentException e) {
+            // il menu accetta anche nomi con la virgola, che la classifica rifiuta
+            LOGGER.log(Level.WARNING, "Player name refused", e);
+            this.view.showSaveError();
+            return;
+        }
         try {
             this.scoreManager.saveScore(result);
         } catch (final IOException e) {
