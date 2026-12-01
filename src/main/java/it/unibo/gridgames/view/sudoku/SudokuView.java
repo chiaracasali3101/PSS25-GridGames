@@ -1,5 +1,7 @@
 package it.unibo.gridgames.view.sudoku;
 
+// Locale: serve a String.format per scrivere il tempo sempre nello stesso modo
+import java.util.Locale;
 // Consumer: un "contenitore" per un'azione che riceve un valore (qui: il numero cliccato)
 import java.util.function.Consumer;
 
@@ -9,6 +11,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextInputDialog;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -19,9 +22,14 @@ import javafx.scene.layout.HBox;
 // La schermata è un BorderPane: zone in alto (top), al centro (center) e in basso (bottom)
 public final class SudokuView extends BorderPane {
 
-    // pezzo di stile aggiunto alla cella scelta: bordo arancione più spesso
+    // pezzo di stile aggiunto alla cella scelta: sfondo arancione chiaro
     // (in CSS, se una proprietà è scritta due volte, vale l'ultima)
-    private static final String SELECTED = " -fx-border-color: darkorange; -fx-border-width: 2;";
+    private static final String SELECTED = " -fx-background-color: #fde3c8;";
+    // spessore delle linee: sottile dentro un quadrato 3x3, spessa tra un quadrato e l'altro
+    private static final int THIN_LINE = 1;
+    private static final int THICK_LINE = 3;
+    // secondi in un minuto, per scrivere il tempo come mm:ss
+    private static final int SECONDS_PER_MINUTE = 60;
 
     // bottoni
     private final Button btnBack = new Button("Indietro");
@@ -36,6 +44,9 @@ public final class SudokuView extends BorderPane {
 
     // scritte
     private final Label errorsLabel = new Label("Errori: 0/3");
+    private final Label timeLabel = new Label("Tempo: 00:00");
+    // messaggio di fine partita ("Hai vinto!", "Hai perso", ...)
+    private final Label messageLabel = new Label("");
 
     /**
      * Creates the screen with the 9x9 grid and the numbers from 1 to 9.
@@ -43,14 +54,18 @@ public final class SudokuView extends BorderPane {
     public SudokuView() {
         this.setStyle("-fx-background-color: #f7f9fa;"); // sfondo, come la classifica di Chiara
 
-        // ----- IN ALTO: bottone indietro e numero di errori -----
+        // ----- IN ALTO: bottone indietro, errori, tempo e messaggio -----
         btnBack.setStyle("-fx-background-color: darkorange; -fx-text-fill: white; -fx-font-weight: bold;");
         errorsLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #333333;");
+        timeLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #333333;");
+        messageLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: darkorange;");
         // HBox: mette gli elementi uno accanto all'altro, con 10 di spazio tra loro
         final HBox topBox = new HBox(UIConstants.GRID_SIZE.getValue());
         topBox.setAlignment(Pos.CENTER_LEFT); // tutto a sinistra
         topBox.getChildren().add(btnBack);
         topBox.getChildren().add(errorsLabel);
+        topBox.getChildren().add(timeLabel);
+        topBox.getChildren().add(messageLabel);
         BorderPane.setMargin(topBox, new Insets(UIConstants.GRID_SIZE.getValue())); // margine intorno
         this.setTop(topBox); // la scatola va nella zona in alto
 
@@ -61,10 +76,10 @@ public final class SudokuView extends BorderPane {
         // primo for: le righe (da 0 a 8), secondo for: le colonne (da 0 a 8)
         for (int row = 0; row < Grid.SIZE; row++) {
             for (int col = 0; col < Grid.SIZE; col++) {
-                // ogni cella è un bottone quadrato, bianco con il bordo grigio
+                // ogni cella è un bottone quadrato, bianco con i bordi neri
                 final Button cell = new Button();
                 cell.setPrefSize(UIConstants.CELL_SIZE.getValue(), UIConstants.CELL_SIZE.getValue());
-                cell.setStyle("-fx-background-color: white; -fx-border-color: #cccccc; -fx-background-radius: 0;");
+                cell.setStyle(cellStyle(row, col));
                 // copie "final" di row e col: dentro una lambda (e -> ...) Java accetta
                 // solo variabili che non cambiano, mentre row e col cambiano a ogni giro
                 final int r = row;
@@ -158,11 +173,14 @@ public final class SudokuView extends BorderPane {
 
         // il colore: marrone per i numeri fissi, arancione per quelli del giocatore
         if (fixed) {
-            cell.setStyle("-fx-background-color: white; -fx-text-fill: rgb(122, 60, 7); -fx-font-weight: bold;"
-                    + " -fx-border-color: #cccccc; -fx-background-radius: 0;");
+            cell.setStyle(cellStyle(row, col) + " -fx-text-fill: rgb(122, 60, 7); -fx-font-weight: bold;");
         } else {
-            cell.setStyle("-fx-background-color: white; -fx-text-fill: #e67e22;"
-                    + " -fx-border-color: #cccccc; -fx-background-radius: 0;");
+            cell.setStyle(cellStyle(row, col) + " -fx-text-fill: #e67e22;");
+        }
+
+        // setStyle ha cancellato tutto lo stile: se è la cella scelta, rimettiamo lo sfondo arancione
+        if (row == selectedRow && col == selectedCol) {
+            cell.setStyle(cell.getStyle() + SELECTED);
         }
     }
 
@@ -176,14 +194,91 @@ public final class SudokuView extends BorderPane {
         errorsLabel.setText("Errori: " + errors + "/3");
     }
 
+    /**
+     * Shows the time of the game.
+     *
+     * @param seconds the seconds since the start of the game
+     */
+    // il controller lo usa a ogni tick del cronometro; il tempo è scritto come mm:ss
+    // %02d vuol dire: numero intero scritto sempre con 2 cifre (5 diventa "05")
+    public void showTime(final long seconds) {
+        timeLabel.setText(String.format(Locale.ROOT, "Tempo: %02d:%02d",
+                seconds / SECONDS_PER_MINUTE, seconds % SECONDS_PER_MINUTE));
+    }
+
+    /**
+     * Shows a message to the player, for example at the end of the game.
+     *
+     * @param message the text to show, or an empty text to hide the message
+     */
+    // il controller lo usa per "Hai vinto!", "Hai perso", "Risultato salvato"...
+    public void showMessage(final String message) {
+        messageLabel.setText(message);
+    }
+
+    /**
+     * Forgets the selected cell, for example when a new game starts.
+     */
+    // a una nuova partita nessuna cella deve essere scelta
+    public void clearSelection() {
+        selectedRow = -1;
+        selectedCol = -1;
+    }
+
+    /**
+     * Asks the player's name in a small window.
+     *
+     * @param handler receives the name written by the player
+     */
+    // finestrella con un campo di testo, come nel Gioco del 15 di Martina
+    public void askPlayerName(final Consumer<String> handler) {
+        final TextInputDialog dialog = new TextInputDialog();
+        dialog.initOwner(this.getScene().getWindow());
+        dialog.setTitle("Hai vinto!");
+        dialog.setHeaderText("Inserisci il tuo nome per salvare il risultato");
+        dialog.setContentText("Nome:");
+        // showAndWait aspetta che il giocatore chiuda la finestra;
+        // se preme "Annulla" non arriva nessun nome e non si salva niente
+        dialog.showAndWait().ifPresent(handler);
+    }
+
+    // stile di base di una cella: sfondo bianco, numero grande e bordi neri.
+    // Ogni cella disegna solo il suo bordo in alto e a sinistra (così le linee non si
+    // sommano); le celle dell'ultima riga e dell'ultima colonna chiudono la griglia.
+    private String cellStyle(final int row, final int col) {
+        // in alto: linea spessa se la cella è la prima riga di un quadrato 3x3 (riga 0, 3, 6)
+        int top = THIN_LINE;
+        if (row % Grid.BOX_SIZE == 0) {
+            top = THICK_LINE;
+        }
+        // a sinistra: linea spessa se la cella è la prima colonna di un quadrato 3x3
+        int left = THIN_LINE;
+        if (col % Grid.BOX_SIZE == 0) {
+            left = THICK_LINE;
+        }
+        // in basso e a destra: niente, tranne per l'ultima riga e l'ultima colonna
+        int bottom = 0;
+        if (row == Grid.SIZE - 1) {
+            bottom = THICK_LINE;
+        }
+        int right = 0;
+        if (col == Grid.SIZE - 1) {
+            right = THICK_LINE;
+        }
+        // -fx-border-width vuole 4 numeri in quest'ordine: alto, destra, basso, sinistra
+        return "-fx-background-color: white; -fx-background-radius: 0; -fx-font-size: 18px;"
+                + " -fx-border-color: black;"
+                + " -fx-border-width: " + top + " " + right + " " + bottom + " " + left + ";";
+    }
+
     // chiamato quando il giocatore clicca una cella: privato, lo usa solo la vista
     private void selectCell(final int row, final int col) {
-        // togli il bordo arancione dalla cella scelta prima (se ce n'era una)
+        // togli lo sfondo arancione dalla cella scelta prima (se ce n'era una)
         if (selectedRow >= 0) {
             final Button old = cells[selectedRow][selectedCol];
             old.setStyle(old.getStyle().replace(SELECTED, ""));
         }
-        // ricorda la nuova cella e mettile il bordo arancione
+        // ricorda la nuova cella e mettile lo sfondo arancione
         selectedRow = row;
         selectedCol = col;
         cells[row][col].setStyle(cells[row][col].getStyle() + SELECTED);

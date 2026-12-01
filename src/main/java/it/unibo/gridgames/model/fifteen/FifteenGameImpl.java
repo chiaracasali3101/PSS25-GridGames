@@ -19,9 +19,10 @@ public final class FifteenGameImpl implements FifteenGame {
             throw new IllegalArgumentException("The shuffler must not be null");
         }
         this.shuffler = shuffler;
-        this.board = shuffler.shuffle();
+        this.board = shuffler.shuffle(); // prima griglia mescolata
     }
 
+    // la partita è vinta quando la griglia è in ordine
     @Override
     public FifteenGameState getState() {
         return this.board.isSolved() ? FifteenGameState.WON : FifteenGameState.PLAYING;
@@ -37,6 +38,7 @@ public final class FifteenGameImpl implements FifteenGame {
         return this.board.getMoveCount();
     }
 
+    // dopo la vittoria le mosse non vengono più accettate
     @Override
     public boolean move(final Direction direction) {
         return getState() == FifteenGameState.PLAYING && this.board.move(direction);

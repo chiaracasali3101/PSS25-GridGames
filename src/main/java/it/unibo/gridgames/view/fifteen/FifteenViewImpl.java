@@ -2,6 +2,7 @@ package it.unibo.gridgames.view.fifteen;
 
 import it.unibo.gridgames.model.fifteen.Direction;
 import it.unibo.gridgames.model.fifteen.FifteenBoard;
+import it.unibo.gridgames.view.UIConstants;
 import java.time.Duration;
 import java.util.Locale;
 import java.util.Map;
@@ -23,20 +24,21 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.stage.Window;
+import javafx.stage.WindowEvent;
 
 /**
  * JavaFX implementation of {@link FifteenView}.
  */
 public final class FifteenViewImpl extends BorderPane implements FifteenView {
 
-    private static final double TILE_SIZE = 60;
-    private static final double SPACING = 5;
-    private static final double MARGIN = 10;
     private static final int SECONDS_PER_MINUTE = 60;
+    // stesso arancione dei bottoni del menu
     private static final String BUTTON_STYLE =
         "-fx-background-color: #e67e22; -fx-text-fill: white; -fx-background-radius: 8;";
     private static final String TILE_STYLE = BUTTON_STYLE + " -fx-font-size: 20; -fx-font-weight: bold;";
     private static final String COUNTER_STYLE = "-fx-font-size: 16;";
+    // frecce della tastiera
     private static final Map<KeyCode, Direction> ARROWS = Map.of(
         KeyCode.UP, Direction.UP,
         KeyCode.DOWN, Direction.DOWN,
@@ -48,11 +50,13 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
     private final Button[][] tiles = new Button[FifteenBoard.SIZE][FifteenBoard.SIZE];
     private final Label moves = new Label();
     private final Label time = new Label();
-    private final Label message = new Label();
+    private final Label message = new Label(); // messaggi sotto la griglia (vittoria, mossa non valida)
+    // azioni vuote finché il controller non imposta le sue
     private BiConsumer<Integer, Integer> tileListener = (row, column) -> { };
     private Consumer<Direction> directionListener = direction -> { };
     private Runnable newGameListener = () -> { };
     private Runnable backListener = () -> { };
+    private Runnable windowClosedListener = () -> { };
 
     /**
      * Creates the screen, without showing it.
@@ -66,17 +70,21 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
             throw new IllegalArgumentException("The scene must not be null");
         }
         this.rootSetter = scene::setRoot;
+        // contatori in alto, griglia al centro, bottoni in basso
         this.setTop(createCounters());
         this.setCenter(createBoard());
         this.setBottom(createFooter());
         this.setFocusTraversable(true);
         this.setOnKeyPressed(this::handleKey);
+        // la finestra arriva solo dopo stage.setScene, quindi controllo anche quando viene assegnata
+        watchWindow(scene.getWindow());
+        scene.windowProperty().addListener((property, oldWindow, newWindow) -> watchWindow(newWindow));
     }
 
     @Override
     public void show() {
         this.rootSetter.accept(this);
-        this.requestFocus();
+        this.requestFocus(); // serve per ricevere le frecce
     }
 
     @Override
@@ -86,7 +94,7 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
             for (int column = 0; column < FifteenBoard.SIZE; column++) {
                 final int tile = board[row][column];
                 this.tiles[row][column].setText(String.valueOf(tile));
-                this.tiles[row][column].setVisible(tile != FifteenBoard.EMPTY);
+                this.tiles[row][column].setVisible(tile != FifteenBoard.EMPTY); //la casella vuota non si vede
             }
         }
     }
@@ -96,6 +104,7 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
         this.moves.setText("Mosse: " + count);
     }
 
+    // tempo nel formato mm:ss
     @Override
     public void showTime(final Duration elapsed) {
         this.time.setText(String.format(
@@ -123,7 +132,7 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
         dialog.setTitle("Hai vinto!");
         dialog.setHeaderText("Inserisci il tuo nome per salvare il risultato");
         dialog.setContentText("Nome:");
-        dialog.showAndWait().ifPresent(listener);
+        dialog.showAndWait().ifPresent(listener); // se si preme Annulla non viene salvato niente
     }
 
     @Override
@@ -161,21 +170,28 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
         this.backListener = listener;
     }
 
+    @Override
+    public void onWindowClosed(final Runnable listener) {
+        this.windowClosedListener = listener;
+    }
+
+    // mosse a sinistra e tempo a destra
     private HBox createCounters() {
         this.moves.setStyle(COUNTER_STYLE);
         this.time.setStyle(COUNTER_STYLE);
         final Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
         final HBox counters = new HBox(this.moves, gap, this.time);
-        counters.setPadding(new Insets(MARGIN));
+        counters.setPadding(new Insets(UIConstants.GRID_SIZE.getValue()));
         return counters;
     }
 
+    //griglia 4x4 di bottoni
     private GridPane createBoard() {
         final GridPane board = new GridPane();
         board.setAlignment(Pos.CENTER);
-        board.setHgap(SPACING);
-        board.setVgap(SPACING);
+        board.setHgap(UIConstants.TILE_SPACING.getValue());
+        board.setVgap(UIConstants.TILE_SPACING.getValue());
         for (int row = 0; row < FifteenBoard.SIZE; row++) {
             for (int column = 0; column < FifteenBoard.SIZE; column++) {
                 this.tiles[row][column] = createTile(row, column);
@@ -188,11 +204,12 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
     private Button createTile(final int row, final int column) {
         final Button tile = createButton("", () -> this.tileListener.accept(row, column));
         tile.setStyle(TILE_STYLE);
-        tile.setMinSize(TILE_SIZE, TILE_SIZE);
-        tile.setMaxSize(TILE_SIZE, TILE_SIZE);
+        tile.setMinSize(UIConstants.TILE_SIZE.getValue(), UIConstants.TILE_SIZE.getValue());
+        tile.setMaxSize(UIConstants.TILE_SIZE.getValue(), UIConstants.TILE_SIZE.getValue());
         return tile;
     }
 
+    // messaggio e bottoni "Menu" e "Nuova partita"
     private VBox createFooter() {
         final Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
@@ -201,13 +218,13 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
             gap,
             createButton("Nuova partita", this::notifyNewGame)
         );
-        final VBox footer = new VBox(SPACING, this.message, buttons);
+        final VBox footer = new VBox(UIConstants.TILE_SPACING.getValue(), this.message, buttons);
         footer.setAlignment(Pos.CENTER);
-        footer.setPadding(new Insets(MARGIN));
+        footer.setPadding(new Insets(UIConstants.GRID_SIZE.getValue()));
         return footer;
     }
 
-    // The buttons never take the focus, because a focused button would use the arrow keys to move it.
+    // i bottoni non prendono il focus, altrimenti le frecce sposterebbero il focus invece delle tessere
     private Button createButton(final String text, final Runnable action) {
         final Button button = new Button(text);
         button.setStyle(BUTTON_STYLE);
@@ -224,6 +241,18 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
         this.newGameListener.run();
     }
 
+    // uso addEventHandler e non setOnHidden, così non cancello i gestori messi dagli altri
+    private void watchWindow(final Window window) {
+        if (window != null) {
+            window.addEventHandler(WindowEvent.WINDOW_HIDDEN, event -> notifyWindowClosed());
+        }
+    }
+
+    private void notifyWindowClosed() {
+        this.windowClosedListener.run();
+    }
+
+    // se il tasto è una freccia avvisa il controller
     private void handleKey(final KeyEvent event) {
         final Direction direction = ARROWS.get(event.getCode());
         if (direction != null) {

@@ -11,6 +11,7 @@ public final class FifteenBoardImpl implements FifteenBoard {
     private static final int CELLS = SIZE * SIZE;
 
     private final int[][] tiles;
+    // posizione della casella vuota
     private int emptyRow;
     private int emptyColumn;
     private int moveCount;
@@ -32,6 +33,7 @@ public final class FifteenBoardImpl implements FifteenBoard {
     public FifteenBoardImpl(final int[][] tiles) {
         checkLayout(tiles);
         this.tiles = copyOf(tiles);
+        // cerco dove si trova la casella vuota
         for (int row = 0; row < SIZE; row++) {
             for (int column = 0; column < SIZE; column++) {
                 if (this.tiles[row][column] == EMPTY) {
@@ -58,6 +60,7 @@ public final class FifteenBoardImpl implements FifteenBoard {
         return this.emptyColumn;
     }
 
+    // restituisce una copia così da fuori non si può modificare la griglia
     @Override
     public int[][] getTiles() {
         return copyOf(this.tiles);
@@ -74,7 +77,7 @@ public final class FifteenBoardImpl implements FifteenBoard {
         if (direction == null) {
             throw new IllegalArgumentException("The direction must not be null");
         }
-        // The tile that slides is on the opposite side of the empty cell.
+        // la tessera che si sposta è dalla parte opposta rispetto alla casella vuota
         return switch (direction) {
             case UP -> moveIfInside(this.emptyRow + 1, this.emptyColumn);
             case DOWN -> moveIfInside(this.emptyRow - 1, this.emptyColumn);
@@ -86,9 +89,11 @@ public final class FifteenBoardImpl implements FifteenBoard {
     @Override
     public boolean moveTile(final int row, final int column) {
         checkInside(row, column);
+        // la tessera deve essere vicina alla casella vuota
         if (Math.abs(row - this.emptyRow) + Math.abs(column - this.emptyColumn) != 1) {
             return false;
         }
+        // scambio la tessera con la casella vuota
         this.tiles[this.emptyRow][this.emptyColumn] = this.tiles[row][column];
         this.tiles[row][column] = EMPTY;
         this.emptyRow = row;
@@ -108,12 +113,13 @@ public final class FifteenBoardImpl implements FifteenBoard {
             .flatMapToInt(Arrays::stream)
             .filter(tile -> tile != EMPTY)
             .toArray();
+        // conto le inversioni: coppie di tessere in ordine sbagliato
         final int inversions = IntStream.range(0, cells.length)
             .map(first -> (int) IntStream.range(first + 1, cells.length)
                 .filter(second -> cells[second] < cells[first])
                 .count())
             .sum();
-        // On an even-sized board, a legal move never changes the parity of this sum.
+        // con la griglia 4x4 una mossa valida non cambia mai la parità di questa somma
         return (inversions + SIZE - this.emptyRow) % 2 != 0;
     }
 
@@ -131,6 +137,7 @@ public final class FifteenBoardImpl implements FifteenBoard {
         }
     }
 
+    // griglia ordinata, con la casella vuota in fondo
     private static int[][] solvedTiles() {
         final int[][] solved = new int[SIZE][SIZE];
         for (int cell = 0; cell < CELLS; cell++) {
@@ -139,11 +146,12 @@ public final class FifteenBoardImpl implements FifteenBoard {
         return solved;
     }
 
-    // Tiles are 1-based, and the last cell wraps around to EMPTY.
+    // le tessere partono da 1 e l'ultima casella torna a 0 (vuota)
     private static int solvedValue(final int cell) {
         return (cell + 1) % CELLS;
     }
 
+    //controlla che la griglia sia 4x4 e contenga i numeri da 0 a 15 una volta sola
     private static void checkLayout(final int[][] tiles) {
         if (tiles == null || tiles.length != SIZE) {
             throw new IllegalArgumentException("The board must have " + SIZE + " rows");

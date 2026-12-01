@@ -11,5 +11,7 @@ public interface FifteenShuffler {
      *
      * @return a board that can be solved, is not already solved and has no moves yet
      */
+
+    // crea la griglia mescolata di inizio partita
     FifteenBoard shuffle();
 }
