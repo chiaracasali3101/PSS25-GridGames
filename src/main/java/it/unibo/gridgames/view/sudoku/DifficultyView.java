@@ -20,6 +20,10 @@ import javafx.scene.text.FontWeight;
  */
 public final class DifficultyView extends BorderPane {
 
+    // misura dei bottoni rispetto alla finestra
+    private static final double BUTTON_WIDTH_RATIO = 0.25;  // un quarto della larghezza
+    private static final double BUTTON_HEIGHT_RATIO = 0.08; // 8% dell'altezza
+
     // bottoni
     private final Button btnBack = new Button("Indietro");
     private final Button btnEasy = new Button("Facile");
@@ -52,13 +56,19 @@ public final class DifficultyView extends BorderPane {
         topBox.getChildren().add(title);
         this.setTop(topBox);
 
-        // bottoni delle difficoltà
-        btnEasy.setPrefWidth(UIConstants.BUTTON_WIDTH.getValue());
+        // bottoni delle difficoltà: colore
         btnEasy.setStyle("-fx-background-color: rgb(240, 158, 85); -fx-text-fill: white; -fx-background-radius: 8;");
-        btnMedium.setPrefWidth(UIConstants.BUTTON_WIDTH.getValue());
         btnMedium.setStyle("-fx-background-color: #e67e22; -fx-text-fill: white; -fx-background-radius: 8;");
-        btnHard.setPrefWidth(UIConstants.BUTTON_WIDTH.getValue());
         btnHard.setStyle("-fx-background-color: rgb(122, 60, 7); -fx-text-fill: white; -fx-background-radius: 8;");
+
+        // bottoni delle difficoltà: la misura segue la finestra,
+        // se la finestra cresce crescono anche loro
+        btnEasy.prefWidthProperty().bind(this.widthProperty().multiply(BUTTON_WIDTH_RATIO));
+        btnEasy.prefHeightProperty().bind(this.heightProperty().multiply(BUTTON_HEIGHT_RATIO));
+        btnMedium.prefWidthProperty().bind(this.widthProperty().multiply(BUTTON_WIDTH_RATIO));
+        btnMedium.prefHeightProperty().bind(this.heightProperty().multiply(BUTTON_HEIGHT_RATIO));
+        btnHard.prefWidthProperty().bind(this.widthProperty().multiply(BUTTON_WIDTH_RATIO));
+        btnHard.prefHeightProperty().bind(this.heightProperty().multiply(BUTTON_HEIGHT_RATIO));
 
         // bottoni al centro, uno sotto l'altro
         final VBox buttons = new VBox(UIConstants.GRID_SIZE.getValue());
