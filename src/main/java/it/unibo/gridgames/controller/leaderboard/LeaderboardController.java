@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Supplier;
 
 import it.unibo.gridgames.controller.ControllerConstants;
 import it.unibo.gridgames.model.score.GameRecordImpl;
@@ -18,16 +19,22 @@ public final class LeaderboardController {
 
     private final ScoreManager scoreManager;
     private final LeaderboardView view;
+    private final Supplier<String> playerNameSupplier;
 
     /**
      * Constructs a new LeaderboardController.
      *
      * @param scoreManager the score manager used to retrieve scores
      * @param view the leaderboard view to be updated
+     * @param playerNameSupplier the supplier for the current player's name
      */
-    public LeaderboardController(final ScoreManager scoreManager, final LeaderboardView view) {
+    public LeaderboardController(
+        final ScoreManager scoreManager, 
+        final LeaderboardView view, 
+        final Supplier<String> playerNameSupplier) {
         this.scoreManager = Objects.requireNonNull(scoreManager, "ScoreManager cannot be null");
         this.view = Objects.requireNonNull(view, "LeaderboardView cannot be null");
+        this.playerNameSupplier = Objects.requireNonNull(playerNameSupplier, "PlayerNameSupplier cannot be null");
     }
 
     /**
@@ -37,7 +44,10 @@ public final class LeaderboardController {
     public void loadAndDisplayScores() {
         this.view.setTitle("Classifica Generale");
 
-        final List<GameRecordImpl> allScores = this.scoreManager.loadAllScores();
+        final String currentPlayer = this.playerNameSupplier.get();
+        final List<GameRecordImpl> allScores = this.scoreManager.loadAllScores().stream()
+        .filter(record -> record.getPlayerName().equals(currentPlayer))
+        .toList();
         final List<GameRecordImpl> topScoresAllGames = new ArrayList<>();
 
         for (final GameType type : GameType.values()) {
@@ -54,14 +64,5 @@ public final class LeaderboardController {
 
         //per i grafici
         this.view.updateAllCharts(allScores);
-    }
-
-    /**
-     * Returns the view managed by this controller.
-     *
-     * @return the leaderboard view
-     */
-    public LeaderboardView getView() {
-        return this.view;
     }
 }

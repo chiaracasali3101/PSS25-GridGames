@@ -1,7 +1,7 @@
 package it.unibo.gridgames.persistence;
 
 /** 
- * PersistenceConstants defines constants used for UI layout and styling.
+ * PersistenceConstants defines constants used for score persistence.
  */
 
 public enum PersistenceConstants {

@@ -15,7 +15,9 @@ import javafx.stage.Stage;
 public final class MainApp extends Application {
 
     /**
-     * Button handlers are set up to print messages to the console when the corresponding buttons are clicked.
+     * Initializes and displays the primary stage of the application.
+     *
+     * @param stage the primary stage for this application
      */
     @Override
     public void start(final Stage stage) {
