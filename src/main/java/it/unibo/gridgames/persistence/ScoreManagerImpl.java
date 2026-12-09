@@ -53,7 +53,6 @@ public class ScoreManagerImpl implements ScoreManager {
      *
      * @param filePath the path to the JSON file used to store game scores
      * @throws NullPointerException if {@code filePath} is null
-     * @throws NullPointerException if {@code record} is null
      */
     public ScoreManagerImpl(final Path filePath) {
         this.filePath = Objects.requireNonNull(filePath, "filePath cannot be null");
@@ -94,6 +93,12 @@ public class ScoreManagerImpl implements ScoreManager {
 
     // mostra i punteggi salvati nel file, se il file non esiste ritorna una lista
     // vuota
+    /**
+     * Loads all game score records from the JSON storage file.
+     * Returns an empty list if the file does not exist or cannot be read.
+     *
+     * @return an unmodifiable list of all saved game records
+     */
     @Override
     public final List<GameRecordImpl> loadAllScores() {
         if (!Files.exists(this.filePath) || !Files.isRegularFile(this.filePath)) {
@@ -109,6 +114,11 @@ public class ScoreManagerImpl implements ScoreManager {
         }
     }
 
+    /**
+     * Loads all game score records from the JSON file.
+     *
+     * @return an unmodifiable list of all saved game records
+     */
     @Override
     public final List<GameRecordImpl> getTopScores(final GameType gameType, final int limit) {
         Objects.requireNonNull(gameType, GAMETYPE_NO_NULL);
@@ -123,6 +133,12 @@ public class ScoreManagerImpl implements ScoreManager {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Retrieves the total number of games played for a specific game type.
+     *
+     * @param gameType the type of game for which to count the games played
+     * @return the number of games played for the specified game type
+     */
     @Override
     public final int getNumberOfGamesPlayed(final GameType gameType) {
         Objects.requireNonNull(gameType, GAMETYPE_NO_NULL);
@@ -131,6 +147,12 @@ public class ScoreManagerImpl implements ScoreManager {
                 .count();
     }
 
+    /**
+     * Calculates the average score for a specific game type.
+     *
+     * @param gameType the type of game for which to calculate the average score
+     * @return the average score for the specified game type, or {@code 0.0} if none exist
+     */
     @Override
     public final double getAverageScore(final GameType gameType) {
         Objects.requireNonNull(gameType, GAMETYPE_NO_NULL);
@@ -141,6 +163,12 @@ public class ScoreManagerImpl implements ScoreManager {
                 .orElse(0.0);
     }
 
+    /**
+     * Retrieves the record with the highest score for a specific game type.
+     *
+     * @param gameType the type of game for which to retrieve the highest score
+     * @return the game record with the highest score, or {@code null} if no records exist
+     */
     @Override
     public final GameRecordImpl getHighestScore(final GameType gameType) {
         Objects.requireNonNull(gameType, GAMETYPE_NO_NULL);

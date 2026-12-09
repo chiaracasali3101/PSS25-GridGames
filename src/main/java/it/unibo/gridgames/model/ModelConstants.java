@@ -1,7 +1,7 @@
 package it.unibo.gridgames.model;
 
 /** 
- * ModelConstants defines constants used for UI layout and styling.
+ * ModelConstants defines constants used in the model.
  */
 public class ModelConstants {
 

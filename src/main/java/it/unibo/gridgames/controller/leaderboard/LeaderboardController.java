@@ -26,12 +26,17 @@ public final class LeaderboardController {
      *
      * @param scoreManager the score manager used to retrieve scores
      * @param view the leaderboard view to be updated
+     * @param playerNameSupplier the supplier for the current player's name
      */
-    public LeaderboardController(final ScoreManager scoreManager, final LeaderboardView view, final Supplier<String> playerNameSupplier) {
+    public LeaderboardController(
+        final ScoreManager scoreManager, 
+        final LeaderboardView view, 
+        final Supplier<String> playerNameSupplier) {
         this.scoreManager = Objects.requireNonNull(scoreManager, "ScoreManager cannot be null");
         this.view = Objects.requireNonNull(view, "LeaderboardView cannot be null");
         this.playerNameSupplier = Objects.requireNonNull(playerNameSupplier, "PlayerNameSupplier cannot be null");
     }
+
     /**
      * Filters the top entries for each game type
      * and updates the view with the results.
@@ -59,14 +64,5 @@ public final class LeaderboardController {
 
         //per i grafici
         this.view.updateAllCharts(allScores);
-    }
-
-    /**
-     * Returns the view managed by this controller.
-     *
-     * @return the leaderboard view
-     */
-    public LeaderboardView getView() {
-        return this.view;
     }
 }

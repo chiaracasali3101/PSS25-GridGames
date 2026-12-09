@@ -40,7 +40,7 @@ public final class LeaderboardView extends BorderPane {
     private final ListView<String> scoreListView = new ListView<>();
     private final ToggleGroup gameGroup = new ToggleGroup();
     private final Label averageLabel = new Label("Media punteggi: -");
-    private LineChart<String, Number> scoreChart;
+    private final LineChart<String, Number> scoreChart;
     private List<GameRecordImpl> topRecords = new ArrayList<>();
     private List<GameRecordImpl> allRecords = List.of();
     private GameType selectedGame = GameType.GAME_2048;
@@ -151,7 +151,7 @@ public final class LeaderboardView extends BorderPane {
         final List<GameRecordImpl> topGameRecords = this.topRecords.stream()
         .filter(r -> r.getGameType() == this.selectedGame)
         .toList();
-    
+
         final List<GameRecordImpl> allGameRecords = this.allRecords.stream()
         .filter(r -> r.getGameType() == this.selectedGame)
         .toList();
@@ -175,10 +175,11 @@ public final class LeaderboardView extends BorderPane {
         int rank = 1;
         for (final GameRecordImpl record : sorted) {
             this.scoreListView.getItems().add(String.format("#%d - %d pt (%s, %d mosse)",
-                rank++,
+                rank,
                 record.getScore(),
                 record.getDateTime().toLocalDate(),
                 record.getMoves()));
+            rank++;
         }
 
         //Grafico

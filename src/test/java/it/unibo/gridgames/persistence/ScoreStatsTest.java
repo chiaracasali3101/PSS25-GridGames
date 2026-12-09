@@ -15,6 +15,9 @@ import it.unibo.gridgames.model.score.ScoreStats;
 
 class ScoreStatsTest {
 
+    private static final double EXPECTED_AVERAGE = 1500.0;
+    private static final double ACTUAL = 0.001;
+
     @Test
     void testCalculateAverageWithEmptyList() {
         final Map<GameType, Double> avgEmpty = ScoreStats.calculateAverage(Collections.emptyList());
@@ -34,6 +37,6 @@ class ScoreStatsTest {
         final Map<GameType, Double> averages = ScoreStats.calculateAverage(records);
 
         assertEquals(1, averages.size());
-        assertEquals(1500.0, averages.get(GameType.SUDOKU), 0.001);
+        assertEquals(EXPECTED_AVERAGE, averages.get(GameType.SUDOKU), ACTUAL);
     }
 }
