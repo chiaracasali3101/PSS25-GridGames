@@ -7,6 +7,7 @@ import java.util.function.Consumer;
 
 import it.unibo.gridgames.model.game2048.Direction;
 import it.unibo.gridgames.model.game2048.GameState2048;
+import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
@@ -16,13 +17,19 @@ import javafx.scene.control.Label;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Polygon;
+import javafx.stage.Popup;
+import javafx.stage.PopupWindow;
 
 /**
  * JavaFX screen of the 2048 game: the grid, the score, the moves, the time, the buttons
  * to play and, at the end of a match, the outcome of the save of the score. Messages are
  * shown inside the screen, so the window is never blocked. It only shows what
  * the controller asks and notifies the player's choices, without deciding anything.
+ * The "Regole" button opens a balloon below it with a short explanation of the game.
  */
 public final class Game2048ViewImpl extends BorderPane implements Game2048View {
 
@@ -35,6 +42,18 @@ public final class Game2048ViewImpl extends BorderPane implements Game2048View {
     private static final String INFO_STYLE = "-fx-font-size: 16;";
     private static final String MESSAGE_STYLE = "-fx-font-size: 16; -fx-font-weight: bold;";
     private static final String LISTENER_NO_NULL = "listener cannot be null";
+    private static final String RULES = String.join("\n",
+        "• Usa le frecce (o W A S D) per spostare tutte le tessere nella stessa direzione.",
+        "• Due tessere uguali che si scontrano si uniscono e il loro valore va nel punteggio;"
+            + " dopo ogni mossa compare una nuova tessera (2 o 4).",
+        "• Vinci quando crei la tessera 2048, perdi quando non puoi più muoverti."
+            + " \"Undo\" annulla l'ultima mossa.");
+    private static final double RULES_WIDTH = 300;
+    private static final double ARROW_SIZE = 10;
+    private static final double ARROW_INSET = 25;
+    private static final String RULES_STYLE = "-fx-background-color: white; -fx-border-color: darkorange;"
+        + " -fx-border-width: 2; -fx-background-radius: 8; -fx-border-radius: 8; -fx-padding: 10;"
+        + " -fx-font-size: 14; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 8, 0, 0, 2);";
 
     private final Consumer<Parent> rootSetter;
     private final Game2048Panel panel = new Game2048Panel();
@@ -46,6 +65,8 @@ public final class Game2048ViewImpl extends BorderPane implements Game2048View {
     private final Button newGameButton = createButton("Nuova partita");
     private final Button undoButton = createButton("Undo");
     private final Button retryButton = createButton("Riprova");
+    private final Button rulesButton = createButton("Regole");
+    private final Popup rulesPopup = createRulesPopup();
     private Consumer<Direction> directionListener = direction -> { };
 
     /**
@@ -62,9 +83,12 @@ public final class Game2048ViewImpl extends BorderPane implements Game2048View {
         this.message.setStyle(MESSAGE_STYLE);
         this.saveStatus.setStyle(INFO_STYLE);
         setRetryVisible(false);
-        // "Indietro" in alto a sinistra, come nelle altre schermate
-        final HBox backBar = new HBox(this.backButton);
+        // "Indietro" in alto a sinistra, come nelle altre schermate; "Regole" in alto a destra
+        final Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        final HBox backBar = new HBox(this.backButton, spacer, this.rulesButton);
         backBar.setAlignment(Pos.CENTER_LEFT);
+        setAction(this.rulesButton, this::toggleRules);
         final HBox stats = new HBox(MARGIN, this.info, this.time);
         stats.setAlignment(Pos.CENTER);
         final HBox saveBox = new HBox(MARGIN, this.saveStatus, this.retryButton);
@@ -152,6 +176,35 @@ public final class Game2048ViewImpl extends BorderPane implements Game2048View {
         footer.setAlignment(Pos.CENTER);
         footer.setPadding(new Insets(MARGIN));
         return footer;
+    }
+
+    // il fumetto si apre sotto "Regole", allineato al suo bordo destro; un secondo click lo chiude
+    private void toggleRules() {
+        if (this.rulesPopup.isShowing()) {
+            this.rulesPopup.hide();
+        } else {
+            final Bounds button = this.rulesButton.localToScreen(this.rulesButton.getBoundsInLocal());
+            this.rulesPopup.show(this.rulesButton, button.getMaxX(), button.getMaxY());
+        }
+    }
+
+    // punta (triangolo) sopra il riquadro col testo; si chiude anche cliccando fuori o con Esc
+    private static Popup createRulesPopup() {
+        final Polygon arrow = new Polygon(0, ARROW_SIZE, ARROW_SIZE, 0, 2 * ARROW_SIZE, ARROW_SIZE);
+        arrow.setStyle("-fx-fill: darkorange;");
+        final HBox arrowBox = new HBox(arrow);
+        arrowBox.setAlignment(Pos.CENTER_RIGHT);
+        arrowBox.setPadding(new Insets(0, ARROW_INSET, 0, 0));
+        final Label text = new Label(RULES);
+        text.setWrapText(true);
+        text.setMaxWidth(RULES_WIDTH);
+        text.setMinHeight(Region.USE_PREF_SIZE);
+        text.setStyle(RULES_STYLE);
+        final Popup popup = new Popup();
+        popup.getContent().add(new VBox(arrowBox, text));
+        popup.setAutoHide(true);
+        popup.setAnchorLocation(PopupWindow.AnchorLocation.CONTENT_TOP_RIGHT);
+        return popup;
     }
 
     // nascosto non occupa spazio, così la griglia non si sposta
