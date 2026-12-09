@@ -30,9 +30,9 @@ public final class MainApp extends Application {
         stage.setScene(scene);
 
         stage.setWidth(ControllerConstants.WINDOW_WIDTH.getValue());
-        stage.setHeight(ControllerConstants.WINDOW_WIDTH.getValue());
-        stage.setMinWidth(ControllerConstants.WINDOW_HEIGHT.getValue());
-        stage.setMinHeight(ControllerConstants.WINDOW_HEIGHT.getValue());
+        stage.setHeight(ControllerConstants.WINDOW_HEIGHT.getValue());
+        stage.setMinWidth(ControllerConstants.WINDOW_MIN_SIZE.getValue());
+        stage.setMinHeight(ControllerConstants.WINDOW_MIN_SIZE.getValue());
         stage.setResizable(true); //ridimensionamento
 
         stage.show();
