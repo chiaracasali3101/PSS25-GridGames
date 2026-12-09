@@ -18,6 +18,8 @@ import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import it.unibo.gridgames.model.score.GameType;
+
+import java.util.ArrayList;
 import java.util.Comparator;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -39,6 +41,7 @@ public final class LeaderboardView extends BorderPane {
     private final ToggleGroup gameGroup = new ToggleGroup();
     private final Label averageLabel = new Label("Media punteggi: -");
     private LineChart<String, Number> scoreChart;
+    private List<GameRecordImpl> topRecords = new ArrayList<>();
     private List<GameRecordImpl> allRecords = List.of();
     private GameType selectedGame = GameType.GAME_2048;
 
@@ -145,12 +148,16 @@ public final class LeaderboardView extends BorderPane {
     }
 
     private void updateViewSelectedGame() {
-      final List<GameRecordImpl> gameRecords = this.allRecords.stream()
+        final List<GameRecordImpl> topGameRecords = this.topRecords.stream()
+        .filter(r -> r.getGameType() == this.selectedGame)
+        .toList();
+    
+        final List<GameRecordImpl> allGameRecords = this.allRecords.stream()
         .filter(r -> r.getGameType() == this.selectedGame)
         .toList();
 
         //Media 
-        final double avg = gameRecords.stream()
+        final double avg = allGameRecords.stream()
             .mapToInt(GameRecordImpl::getScore)
             .average()
             .orElse(0.0);
@@ -162,7 +169,7 @@ public final class LeaderboardView extends BorderPane {
             ? Comparator.comparingInt(GameRecordImpl::getScore)
             : Comparator.comparingInt(GameRecordImpl::getScore).reversed();
 
-            final List<GameRecordImpl> sorted = gameRecords.stream()
+            final List<GameRecordImpl> sorted = topGameRecords.stream()
             .sorted(scoreComparator)
             .toList();
         int rank = 1;
@@ -178,7 +185,7 @@ public final class LeaderboardView extends BorderPane {
         this.scoreChart.getData().clear();
         this.scoreChart.setTitle(this.selectedGame.name());
         final XYChart.Series<String, Number> series = new XYChart.Series<>();
-        gameRecords.stream()
+        allGameRecords.stream()
             .sorted(Comparator.comparing(GameRecordImpl::getDateTime))
             .forEach(r -> series.getData().add(
                 new XYChart.Data<>(r.getDateTime().format(CHART_DATE_FORMAT), r.getScore())));
@@ -209,7 +216,7 @@ public final class LeaderboardView extends BorderPane {
      * @param scores the list of records to show
      */
     public void updateScores(final List<GameRecordImpl> scores) {
-        this.allRecords = List.copyOf(scores);
+        this.topRecords = new ArrayList<>(scores);
         this.updateViewSelectedGame();
     }
 

@@ -34,7 +34,7 @@ public final class MenuController {
 
         final LeaderboardView leaderboardView = new LeaderboardView(); //pannello grafico per la classifica
         final LeaderboardController leaderboardController =
-            new LeaderboardController(scoreManager, leaderboardView);
+        new LeaderboardController(scoreManager, leaderboardView, this.view::getPlayerName);
 
         //carica i dati salvati e popola la vista della classifica
         leaderboardController.loadAndDisplayScores();
