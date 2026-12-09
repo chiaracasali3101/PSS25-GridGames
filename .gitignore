@@ -16,3 +16,4 @@ out/
 .settings/
 scores.json
 scores.csv
+player.txt
