@@ -165,7 +165,7 @@ public final class LeaderboardView extends BorderPane {
 
         //Lista ordinata
         this.scoreListView.getItems().clear();
-        final Comparator<GameRecordImpl> scoreComparator = this.selectedGame == GameType.PUZZLE_15
+        final Comparator<GameRecordImpl> scoreComparator = this.selectedGame == GameType.FIFTEEN
             ? Comparator.comparingInt(GameRecordImpl::getScore)
             : Comparator.comparingInt(GameRecordImpl::getScore).reversed();
 
