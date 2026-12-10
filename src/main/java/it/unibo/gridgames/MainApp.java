@@ -15,6 +15,13 @@ import javafx.stage.Stage;
 public final class MainApp extends Application {
 
     /**
+     * Constructs the main JavaFX application instance.
+     */
+    public MainApp() {
+        super();
+    }
+
+    /**
      * Initializes and displays the primary stage of the application.
      *
      * @param stage the primary stage for this application

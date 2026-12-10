@@ -8,8 +8,11 @@ package it.unibo.gridgames.model.score;
 
 public enum GameType {
 
+    /** 2048 game mode. */
     GAME_2048("2048"),
+    /** Sudoku game mode. */
     SUDOKU("Sudoku"),
+    /** Fifteen game mode. */
     FIFTEEN("Gioco del 15");
 
     private final String name;

@@ -5,6 +5,9 @@ package it.unibo.gridgames.persistence;
  */
 
 public enum PersistenceConstants {
+    /**
+     * Expected number of fields in a serialized game score record.
+     */
     EXPECTED_FIELDS_COUNT(6);
 
     private final int value;
