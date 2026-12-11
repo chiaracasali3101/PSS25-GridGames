@@ -12,7 +12,6 @@ public final class SudokuGenerator {
 
     private static final int CELL_COUNT = Grid.SIZE * Grid.SIZE;
 
-    private final SudokuValidator validator = new SudokuValidator();
     private final Random random;
 
     /**
@@ -73,7 +72,7 @@ public final class SudokuGenerator {
         final Position position = new Position(index / Grid.SIZE, index % Grid.SIZE);
         final Cell cell = grid.getCell(position);
         for (final int value : shuffledValues()) {
-            if (validator.isValidMove(grid, position, value)) {
+            if (SudokuValidator.isValidMove(grid, position, value)) {
                 cell.setValue(value);
                 if (fill(grid, index + 1)) {
                     return true;

@@ -10,7 +10,7 @@ public enum GameType {
 
     GAME_2048("2048"),
     SUDOKU("Sudoku"),
-    PUZZLE_15("Gioco del 15");
+    FIFTEEN("Gioco del 15");
 
     private final String name;
 

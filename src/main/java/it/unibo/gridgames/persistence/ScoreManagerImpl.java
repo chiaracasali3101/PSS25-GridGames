@@ -126,9 +126,10 @@ public class ScoreManagerImpl implements ScoreManager {
         if (limit <= 0) {
             throw new IllegalArgumentException("Limit must be positive");
         }
+        final Comparator<GameRecordImpl> comparator = Comparator.comparingInt(GameRecordImpl::getScore);
         return loadAllScores().stream()
                 .filter(record -> record.getGameType() == gameType)
-                .sorted(Comparator.comparingInt(GameRecordImpl::getScore).reversed())
+                .sorted(gameType == GameType.FIFTEEN ? comparator : comparator.reversed())
                 .limit(limit)
                 .collect(Collectors.toList());
     }
@@ -172,9 +173,10 @@ public class ScoreManagerImpl implements ScoreManager {
     @Override
     public final GameRecordImpl getHighestScore(final GameType gameType) {
         Objects.requireNonNull(gameType, GAMETYPE_NO_NULL);
+        final Comparator<GameRecordImpl> comparator = Comparator.comparingInt(GameRecordImpl::getScore);
         return loadAllScores().stream()
                 .filter(record -> record.getGameType() == gameType)
-                .max(Comparator.comparingInt(GameRecordImpl::getScore))
+                .max(gameType == GameType.FIFTEEN        ? comparator.reversed() : comparator)
                 .orElse(null);
     }
 }
