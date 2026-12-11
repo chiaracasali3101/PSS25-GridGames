@@ -458,7 +458,7 @@ class FifteenControllerTest {
         assertEquals(1, this.scoreManager.saved.size(), "Deve essere salvato un record");
         final GameRecordImpl record = this.scoreManager.saved.getFirst();
         assertEquals(PLAYER, record.getPlayerName(), SAVED_PLAYER);
-        assertEquals(GameType.PUZZLE_15, record.getGameType(), "Il gioco deve essere il Gioco del 15");
+        assertEquals(GameType.FIFTEEN, record.getGameType(), "Il gioco deve essere il Gioco del 15");
         assertEquals(1, record.getMoves(), SAVED_MOVES);
         assertEquals(PLAYED_SECONDS, record.getDurationSeconds(), SAVED_SECONDS);
         assertEquals(FifteenScore.compute(1), record.getScore(), "Il punteggio non corrisponde");
