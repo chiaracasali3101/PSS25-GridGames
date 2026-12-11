@@ -23,12 +23,11 @@ class SudokuGeneratorTest {
     @Test
     void fullGridRespectsRules() {
         final Grid grid = new SudokuGenerator(SEED).generateFullGrid();
-        final SudokuValidator validator = new SudokuValidator();
         for (int row = 0; row < Grid.SIZE; row++) {
             for (int col = 0; col < Grid.SIZE; col++) {
                 final Position position = new Position(row, col);
                 final int value = grid.getCell(position).getValue();
-                assertTrue(validator.isValidMove(grid, position, value));
+                assertTrue(SudokuValidator.isValidMove(grid, position, value));
             }
         }
     }
@@ -45,7 +44,7 @@ class SudokuGeneratorTest {
         }
     }
 
-        @Test
+    @Test
     void puzzleHasRightNumberOfEmptyCells() {
         for (final Difficulty difficulty : Difficulty.values()) {
             final SudokuGenerator generator = new SudokuGenerator(SEED);
