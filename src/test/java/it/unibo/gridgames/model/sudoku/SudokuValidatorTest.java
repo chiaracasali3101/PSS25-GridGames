@@ -22,52 +22,50 @@ class SudokuValidatorTest {
     private static final Position NEXT_BOX_CORNER = new Position(3, 3);
 
     private Grid grid;
-    private SudokuValidator validator;
 
     @BeforeEach
     void setUp() {
         grid = new Grid();
-        validator = new SudokuValidator();
     }
 
     @Test
     void anyValueIsValidInEmptyGrid() {
-        assertTrue(validator.isValidMove(grid, CENTER, VALUE));
+        assertTrue(SudokuValidator.isValidMove(grid, CENTER, VALUE));
     }
 
     @Test
     void sameValueInRowIsNotValid() {
         grid.getCell(ROW_START).setValue(VALUE);
-        assertFalse(validator.isValidMove(grid, ROW_END, VALUE));
+        assertFalse(SudokuValidator.isValidMove(grid, ROW_END, VALUE));
     }
 
     @Test
     void sameValueInColumnIsNotValid() {
         grid.getCell(COLUMN_TOP).setValue(VALUE);
-        assertFalse(validator.isValidMove(grid, COLUMN_BOTTOM, VALUE));
+        assertFalse(SudokuValidator.isValidMove(grid, COLUMN_BOTTOM, VALUE));
     }
 
     @Test
     void sameValueInBoxIsNotValid() {
         grid.getCell(BOX_TOP_LEFT).setValue(VALUE);
-        assertFalse(validator.isValidMove(grid, BOX_BOTTOM_RIGHT, VALUE));
+        assertFalse(SudokuValidator.isValidMove(grid, BOX_BOTTOM_RIGHT, VALUE));
     }
 
     @Test
     void differentValueInRowIsValid() {
         grid.getCell(ROW_START).setValue(VALUE);
-        assertTrue(validator.isValidMove(grid, ROW_END, OTHER_VALUE));
+        assertTrue(SudokuValidator.isValidMove(grid, ROW_END, OTHER_VALUE));
     }
 
     @Test
     void cellDoesNotConflictWithItself() {
         grid.getCell(CENTER).setValue(VALUE);
-        assertTrue(validator.isValidMove(grid, CENTER, VALUE));
+        assertTrue(SudokuValidator.isValidMove(grid, CENTER, VALUE));
     }
 
     @Test
     void sameValueInNearbyBoxIsValid() {
         grid.getCell(FIRST_BOX_CORNER).setValue(VALUE);
-        assertTrue(validator.isValidMove(grid, NEXT_BOX_CORNER, VALUE));
+        assertTrue(SudokuValidator.isValidMove(grid, NEXT_BOX_CORNER, VALUE));
     }
 }
