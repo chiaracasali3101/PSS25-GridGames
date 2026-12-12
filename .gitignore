@@ -1,0 +1,19 @@
+# Cartelle di compilazione e build tool
+bin/
+build/
+target/
+out/
+.gradle/
+
+# Configurazione IDE e OS
+.vscode/
+.idea/
+*.iml
+.DS_Store
+*.class
+.project
+.classpath
+.settings/
+scores.json
+scores.csv
+player.txt
