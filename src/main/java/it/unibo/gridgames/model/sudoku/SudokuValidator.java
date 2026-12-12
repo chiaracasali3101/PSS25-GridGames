@@ -5,6 +5,10 @@ package it.unibo.gridgames.model.sudoku;
  */
 public final class SudokuValidator {
 
+    private SudokuValidator() {
+        // utility class: only static methods
+    }
+
     /**
      * Tells whether a value can be placed at the given position.
      *
@@ -13,13 +17,13 @@ public final class SudokuValidator {
      * @param value    the value to place
      * @return true if the value is not already in the same row, column or box
      */
-    public boolean isValidMove(final Grid grid, final Position position, final int value) {
+    public static boolean isValidMove(final Grid grid, final Position position, final int value) {
         return !isInRow(grid, position, value)
                 && !isInColumn(grid, position, value)
                 && !isInBox(grid, position, value);
     }
 
-    private boolean isInRow(final Grid grid, final Position position, final int value) {
+    private static boolean isInRow(final Grid grid, final Position position, final int value) {
         for (int col = 0; col < Grid.SIZE; col++) {
             if (col != position.getColumn()
                     && grid.getCell(new Position(position.getRow(), col)).getValue() == value) {
@@ -29,7 +33,7 @@ public final class SudokuValidator {
         return false;
     }
 
-    private boolean isInColumn(final Grid grid, final Position position, final int value) {
+    private static boolean isInColumn(final Grid grid, final Position position, final int value) {
         for (int row = 0; row < Grid.SIZE; row++) {
             if (row != position.getRow()
                     && grid.getCell(new Position(row, position.getColumn())).getValue() == value) {
@@ -39,7 +43,7 @@ public final class SudokuValidator {
         return false;
     }
 
-    private boolean isInBox(final Grid grid, final Position position, final int value) {
+    private static boolean isInBox(final Grid grid, final Position position, final int value) {
         final int startRow = position.getRow() / Grid.BOX_SIZE * Grid.BOX_SIZE;
         final int startCol = position.getColumn() / Grid.BOX_SIZE * Grid.BOX_SIZE;
         for (int row = startRow; row < startRow + Grid.BOX_SIZE; row++) {
@@ -52,4 +56,5 @@ public final class SudokuValidator {
         }
         return false;
     }
+
 }

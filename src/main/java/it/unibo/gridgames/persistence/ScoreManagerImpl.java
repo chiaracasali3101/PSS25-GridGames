@@ -176,7 +176,7 @@ public class ScoreManagerImpl implements ScoreManager {
         final Comparator<GameRecordImpl> comparator = Comparator.comparingInt(GameRecordImpl::getScore);
         return loadAllScores().stream()
                 .filter(record -> record.getGameType() == gameType)
-                .max(gameType == GameType.FIFTEEN        ? comparator.reversed() : comparator)
+                .max(gameType == GameType.FIFTEEN ? comparator.reversed() : comparator)
                 .orElse(null);
     }
 }

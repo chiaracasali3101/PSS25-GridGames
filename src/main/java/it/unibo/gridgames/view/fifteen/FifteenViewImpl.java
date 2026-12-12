@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
@@ -22,11 +23,15 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Polygon;
+import javafx.stage.Popup;
+import javafx.stage.PopupWindow;
 import javafx.stage.Window;
 import javafx.stage.WindowEvent;
 
 /**
  * JavaFX implementation of {@link FifteenView}.
+ * The "Regole" button opens a balloon below it with a short explanation of the game.
  */
 public final class FifteenViewImpl extends BorderPane implements FifteenView {
 
@@ -46,12 +51,28 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
         KeyCode.LEFT, Direction.LEFT,
         KeyCode.RIGHT, Direction.RIGHT
     );
+    // testo e aspetto del fumetto delle regole, come nel 2048
+    private static final String RULES = String.join("\n",
+        "• Sposta le tessere cliccando una vicina alla casella vuota o usando le frecce"
+            + " per farla scivolare al suo posto.",
+        "• Vinci quando metti in ordine le tessere da 1 a 15, con la casella vuota in basso a destra.",
+        "• Ogni mossa vale 10 punti: risolvi il gioco facendone il meno possibile"
+            + " per posizionarti più in alto nella classifica.",
+        "• Il tasto \"Nuova partita\" rimescola la griglia.");
+    private static final double RULES_WIDTH = 300;
+    private static final double ARROW_SIZE = 10;
+    private static final double ARROW_INSET = 25;
+    private static final String RULES_STYLE = "-fx-background-color: white; -fx-border-color: darkorange;"
+        + " -fx-border-width: 2; -fx-background-radius: 8; -fx-border-radius: 8; -fx-padding: 10;"
+        + " -fx-font-size: 14; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 8, 0, 0, 2);";
 
     private final Consumer<Parent> rootSetter;
     private final Button[][] tiles = new Button[FifteenBoard.SIZE][FifteenBoard.SIZE];
     private final Label moves = new Label();
     private final Label time = new Label();
     private final Label message = new Label(); // messaggi sotto la griglia (vittoria, mossa non valida)
+    private final Button rulesButton = createButton("Regole", this::toggleRules);
+    private final Popup rulesPopup = createRulesPopup();
     // azioni vuote finché il controller non imposta le sue
     private BiConsumer<Integer, Integer> tileListener = (row, column) -> { };
     private Consumer<Direction> directionListener = direction -> { };
@@ -156,9 +177,11 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
         this.windowClosedListener = listener;
     }
 
-    // "Indietro" in alto a sinistra come nelle altre schermate, sotto mosse a sinistra e tempo a destra
+    // "Indietro" in alto a sinistra come nelle altre schermate e "Regole" a destra, sotto mosse e tempo
     private VBox createHeader() {
-        final HBox backBar = new HBox(createButton("Indietro", this::notifyBack));
+        final Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        final HBox backBar = new HBox(createButton("Indietro", this::notifyBack), spacer, this.rulesButton);
         backBar.setAlignment(Pos.CENTER_LEFT);
         this.moves.setStyle(COUNTER_STYLE);
         this.time.setStyle(COUNTER_STYLE);
@@ -210,6 +233,35 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
         button.setFocusTraversable(false);
         button.setOnAction(e -> action.run());
         return button;
+    }
+
+    // il fumetto si apre sotto "Regole", allineato al suo bordo destro; un secondo click lo chiude
+    private void toggleRules() {
+        if (this.rulesPopup.isShowing()) {
+            this.rulesPopup.hide();
+        } else {
+            final Bounds button = this.rulesButton.localToScreen(this.rulesButton.getBoundsInLocal());
+            this.rulesPopup.show(this.rulesButton, button.getMaxX(), button.getMaxY());
+        }
+    }
+
+    // punta (triangolo) sopra il riquadro col testo; si chiude anche cliccando fuori o con Esc
+    private static Popup createRulesPopup() {
+        final Polygon arrow = new Polygon(0, ARROW_SIZE, ARROW_SIZE, 0, 2 * ARROW_SIZE, ARROW_SIZE);
+        arrow.setStyle("-fx-fill: darkorange;");
+        final HBox arrowBox = new HBox(arrow);
+        arrowBox.setAlignment(Pos.CENTER_RIGHT);
+        arrowBox.setPadding(new Insets(0, ARROW_INSET, 0, 0));
+        final Label text = new Label(RULES);
+        text.setWrapText(true);
+        text.setMaxWidth(RULES_WIDTH);
+        text.setMinHeight(Region.USE_PREF_SIZE);
+        text.setStyle(RULES_STYLE);
+        final Popup popup = new Popup();
+        popup.getContent().add(new VBox(arrowBox, text));
+        popup.setAutoHide(true);
+        popup.setAnchorLocation(PopupWindow.AnchorLocation.CONTENT_TOP_RIGHT);
+        return popup;
     }
 
     private void notifyBack() {
