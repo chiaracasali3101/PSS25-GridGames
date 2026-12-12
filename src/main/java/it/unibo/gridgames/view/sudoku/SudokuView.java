@@ -9,9 +9,11 @@ import it.unibo.gridgames.model.sudoku.Grid;
 import it.unibo.gridgames.view.UIConstants;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
-import javafx.scene.control.TextInputDialog;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -217,29 +219,40 @@ public final class SudokuView extends BorderPane {
     }
 
     /**
+     * Shows a small window at the end of the game, with the choice of a new game or the menu.
+     *
+     * @param title     the title of the window, for example "Hai vinto!"
+     * @param text      the text of the window, for example the score
+     * @param onNewGame the action to run if the player wants a new game
+     * @param onMenu    the action to run if the player wants to go back to the menu
+     */
+    // finestrella di fine partita con due bottoni: "Nuova partita" e "Menu"
+    public void showEndOfGame(final String title, final String text, final Runnable onNewGame,
+            final Runnable onMenu) {
+        final ButtonType newGame = new ButtonType("Nuova partita");
+        // CANCEL_CLOSE: anche chiudendo la finestra con la X si torna al menu
+        final ButtonType menu = new ButtonType("Menu", ButtonBar.ButtonData.CANCEL_CLOSE);
+        final Alert alert = new Alert(Alert.AlertType.INFORMATION, text, newGame, menu);
+        alert.initOwner(this.getScene().getWindow());
+        alert.setTitle(title);
+        alert.setHeaderText(title);
+        // showAndWait aspetta che il giocatore scelga un bottone
+        alert.showAndWait().ifPresent(choice -> {
+            if (choice == newGame) {
+                onNewGame.run();
+            } else {
+                onMenu.run();
+            }
+        });
+    }
+
+    /**
      * Forgets the selected cell, for example when a new game starts.
      */
     // a una nuova partita nessuna cella deve essere scelta
     public void clearSelection() {
         selectedRow = -1;
         selectedCol = -1;
-    }
-
-    /**
-     * Asks the player's name in a small window.
-     *
-     * @param handler receives the name written by the player
-     */
-    // finestrella con un campo di testo, come nel Gioco del 15 di Martina
-    public void askPlayerName(final Consumer<String> handler) {
-        final TextInputDialog dialog = new TextInputDialog();
-        dialog.initOwner(this.getScene().getWindow());
-        dialog.setTitle("Hai vinto!");
-        dialog.setHeaderText("Inserisci il tuo nome per salvare il risultato");
-        dialog.setContentText("Nome:");
-        // showAndWait aspetta che il giocatore chiuda la finestra;
-        // se preme "Annulla" non arriva nessun nome e non si salva niente
-        dialog.showAndWait().ifPresent(handler);
     }
 
     // stile di base di una cella: sfondo bianco, numero grande e bordi neri.
