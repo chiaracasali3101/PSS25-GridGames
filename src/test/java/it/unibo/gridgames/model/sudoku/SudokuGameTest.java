@@ -71,6 +71,28 @@ class SudokuGameTest {
     void valueOutOfRangeIsRejected() {
         final Position position = findEmptyCell();
         assertThrows(IllegalArgumentException.class, () -> game.play(position, 0));
+        assertThrows(IllegalArgumentException.class, () -> game.play(position, Grid.SIZE + 1));
+    }
+
+    @Test
+    void movesCountRightAndWrongButNotIgnored() {
+        final Position empty = findEmptyCell();
+        game.play(empty, wrongValue(empty));
+        game.play(empty, rightValue(empty));
+        game.play(findFixedCell(), 1);
+        assertEquals(2, game.getMoves());
+    }
+
+    @Test
+    void gameKeepsItsDifficulty() {
+        assertEquals(Difficulty.EASY, game.getDifficulty());
+    }
+
+    @Test
+    void randomGameStartsPlaying() {
+        final SudokuGame randomGame = new SudokuGame(Difficulty.HARD);
+        assertEquals(Difficulty.HARD, randomGame.getDifficulty());
+        assertEquals(GameStatus.PLAYING, randomGame.getStatus());
     }
 
     private int rightValue(final Position position) {
@@ -103,14 +125,5 @@ class SudokuGameTest {
             }
         }
         throw new IllegalStateException("No fixed cell");
-    }
-
-    @Test
-    void movesCountRightAndWrongButNotIgnored() {
-        final Position empty = findEmptyCell();
-        game.play(empty, wrongValue(empty));
-        game.play(empty, rightValue(empty));
-        game.play(findFixedCell(), 1);
-        assertEquals(2, game.getMoves());
     }
 }
