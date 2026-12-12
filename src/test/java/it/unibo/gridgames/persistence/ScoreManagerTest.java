@@ -79,7 +79,7 @@ class ScoreManagerTest {
         final LocalDateTime now = LocalDateTime.now().withNano(0);
         final GameRecordImpl record1 = new GameRecordImpl(P1, 100, GameType.GAME_2048, 10, DURATION_60, now);
         final GameRecordImpl record2 = new GameRecordImpl(P2, 200, GameType.SUDOKU, 20, DURATION_120, now);
-        final GameRecordImpl record3 = new GameRecordImpl(P3, 300, GameType.PUZZLE_15, 0, DURATION_180, now);
+        final GameRecordImpl record3 = new GameRecordImpl(P3, 300, GameType.FIFTEEN, 0, DURATION_180, now);
 
         this.scoreManager.saveScore(record1);
         this.scoreManager.saveScore(record2);
@@ -87,7 +87,7 @@ class ScoreManagerTest {
 
         assertEquals(1, this.scoreManager.getNumberOfGamesPlayed(GameType.GAME_2048));
         assertEquals(1, this.scoreManager.getNumberOfGamesPlayed(GameType.SUDOKU));
-        assertEquals(1, this.scoreManager.getNumberOfGamesPlayed(GameType.PUZZLE_15));
+        assertEquals(1, this.scoreManager.getNumberOfGamesPlayed(GameType.FIFTEEN));
     }
 
     /**
@@ -100,7 +100,7 @@ class ScoreManagerTest {
         final LocalDateTime now = LocalDateTime.now().withNano(0);
         final GameRecordImpl record1 = new GameRecordImpl(P1, 100, GameType.GAME_2048, 10, DURATION_60, now);
         final GameRecordImpl record2 = new GameRecordImpl(P2, 200, GameType.SUDOKU, 20, DURATION_120, now);
-        final GameRecordImpl record3 = new GameRecordImpl(P3, 300, GameType.PUZZLE_15, 30, DURATION_180, now);
+        final GameRecordImpl record3 = new GameRecordImpl(P3, 300, GameType.FIFTEEN, 30, DURATION_180, now);
 
         this.scoreManager.saveScore(record1);
         this.scoreManager.saveScore(record2);
@@ -132,7 +132,7 @@ class ScoreManagerTest {
     this.scoreManager.saveScore(new GameRecordImpl(
         P3, 
         SCORE_200, 
-        GameType.PUZZLE_15, 
+        GameType.FIFTEEN, 
         SCORE_20,
         DURATION_180, now));
 

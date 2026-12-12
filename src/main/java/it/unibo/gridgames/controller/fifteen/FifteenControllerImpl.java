@@ -162,7 +162,7 @@ public final class FifteenControllerImpl implements FifteenController {
             result = new GameRecordImpl(
                 this.playerName.get(),
                 FifteenScore.compute(moves),
-                GameType.PUZZLE_15,
+                GameType.FIFTEEN,
                 moves,
                 seconds,
                 LocalDateTime.now()
