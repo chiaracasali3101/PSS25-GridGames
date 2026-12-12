@@ -49,11 +49,13 @@ public final class LeaderboardController {
         .filter(record -> record.getPlayerName().equals(currentPlayer))
         .toList();
         final List<GameRecordImpl> topScoresAllGames = new ArrayList<>();
+        final Comparator<GameRecordImpl> comparator = Comparator.comparingInt(GameRecordImpl::getScore);
 
         for (final GameType type : GameType.values()) {
             final List<GameRecordImpl> topPerGame = allScores.stream()
                 .filter(record -> record.getGameType() == type)
-                .sorted(Comparator.comparingInt(GameRecordImpl::getScore).reversed())
+                //nel gioco del 15 vince il punteggio più basso
+                .sorted(type == GameType.FIFTEEN ? comparator : comparator.reversed())
                 .limit(ControllerConstants.MAX_SIZE.getValue())
                 .toList();
 
