@@ -23,7 +23,6 @@ public enum UIConstants {
     TILE_SIZE(60),
     /** Space between the tiles of the Game of Fifteen. */
     TILE_SPACING(5),
-    /** Width of the buttons under the board of the Game of Fifteen, the same as in 2048. */
     /** Default width for footer buttons in pixels. */
     FOOTER_BUTTON_WIDTH(120),
     /** Percentage size of a grid cell. */
