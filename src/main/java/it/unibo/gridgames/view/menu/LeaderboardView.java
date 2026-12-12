@@ -28,10 +28,6 @@ import javafx.scene.layout.Priority;
  * LeaderboardView represents the user interface for displaying the leaderboard of game scores.
  */
 public final class LeaderboardView extends BorderPane {
-    private static final double LIST_VERTICAL_MARGIN = 10.0;
-    private static final double LIST_HORIZONTAL_MARGIN = 20.0;
-    private static final double TOP_BOX_SPACING = 10.0;
-    private static final int CHART_MAX_HEIGHT = 240;
     private static final DateTimeFormatter CHART_DATE_FORMAT =
         DateTimeFormatter.ofPattern("dd/MM HH:mm");
     private final Label statsLabel = new Label();
@@ -55,7 +51,7 @@ public final class LeaderboardView extends BorderPane {
         this.titleLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #333333;");
         this.scoreListView.setMaxWidth(Double.MAX_VALUE);
         this.scoreListView.setMaxHeight(Double.MAX_VALUE);
-        final VBox topBox = new VBox(TOP_BOX_SPACING);
+        final VBox topBox = new VBox(UIConstants.TOP_BOX_SPACING.getValue());
         topBox.setAlignment(Pos.CENTER);
 
         topBox.setFillWidth(true);
@@ -64,9 +60,9 @@ public final class LeaderboardView extends BorderPane {
         headerBar.setMaxWidth(Double.MAX_VALUE);
         headerBar.setPadding(new Insets(
             UIConstants.BUTTON_BACK.getValue(),
-            LIST_HORIZONTAL_MARGIN,
+            UIConstants.LIST_HORIZONTAL_MARGIN.getValue(),
             0,
-            LIST_HORIZONTAL_MARGIN
+            UIConstants.LIST_HORIZONTAL_MARGIN.getValue()
         ));
         BorderPane.setAlignment(this.btnBack, Pos.CENTER_LEFT);
         BorderPane.setAlignment(this.titleLabel, Pos.CENTER);
@@ -77,10 +73,10 @@ public final class LeaderboardView extends BorderPane {
         this.setBottom(bottomBox);
         this.setTop(topBox);
         BorderPane.setMargin(this.scoreListView, new Insets(
-            LIST_VERTICAL_MARGIN, 
-            LIST_HORIZONTAL_MARGIN, 
-            LIST_HORIZONTAL_MARGIN, 
-            LIST_HORIZONTAL_MARGIN
+            UIConstants.LIST_VERTICAL_MARGIN.getValue(), 
+            UIConstants.LIST_HORIZONTAL_MARGIN.getValue(), 
+            UIConstants.LIST_HORIZONTAL_MARGIN.getValue(), 
+            UIConstants.LIST_HORIZONTAL_MARGIN.getValue()
         ));
 
         final HBox buttonsBox = new HBox(15);
@@ -118,15 +114,16 @@ public final class LeaderboardView extends BorderPane {
         this.scoreChart = new LineChart<>(xAxis, yAxis);
         this.scoreChart.setLegendVisible(false);
         this.scoreChart.setAnimated(false);
-        this.scoreChart.setMaxHeight(CHART_MAX_HEIGHT);
+        this.scoreChart.setMaxHeight(UIConstants.CHART_MAX_HEIGHT.getValue());
 
-        final VBox centerBox = new VBox(TOP_BOX_SPACING, this.averageLabel, this.scoreListView, this.scoreChart);
+        final VBox centerBox = new VBox(
+            UIConstants.TOP_BOX_SPACING.getValue(), this.averageLabel, this.scoreListView, this.scoreChart);
         VBox.setVgrow(this.scoreListView, Priority.ALWAYS);
         BorderPane.setMargin(centerBox, new Insets(
-            LIST_VERTICAL_MARGIN,
-            LIST_HORIZONTAL_MARGIN,
-            LIST_HORIZONTAL_MARGIN,
-            LIST_HORIZONTAL_MARGIN
+            UIConstants.LIST_VERTICAL_MARGIN.getValue(),
+            UIConstants.LIST_HORIZONTAL_MARGIN.getValue(),
+            UIConstants.LIST_HORIZONTAL_MARGIN.getValue(),
+            UIConstants.LIST_HORIZONTAL_MARGIN.getValue()
         ));
         this.setCenter(centerBox);
     }

@@ -42,8 +42,15 @@ public enum UIConstants {
     /** Standard width for in-game control buttons in pixels. */
     GAME_BTN_WIDTH(150),
     /** Standard height for in-game control buttons in pixels. */
-    GAME_BTN_HEIGHT(38);
-
+    GAME_BTN_HEIGHT(38),
+    /** Vertical margin for leaderboard lists and containers in pixels. */
+    LIST_VERTICAL_MARGIN(10.0),
+    /** Horizontal margin for leaderboard lists and containers in pixels. */
+    LIST_HORIZONTAL_MARGIN(20.0),
+    /** Spacing for the top container in the leaderboard view in pixels. */
+    TOP_BOX_SPACING(10.0),
+    /** Maximum height for the score trend chart in pixels. */
+    CHART_MAX_HEIGHT(240);
     private final int value;
 
     UIConstants(final double value) {
