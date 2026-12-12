@@ -89,7 +89,7 @@ public class MainAppView extends BorderPane {
         final Button[] buttons = {btn2048, btn15Game, btnSudoku, btnLeaderboard};
 
         for (final Button btn : buttons) {
-            btn.setStyle(MainAppView.BUTTON_COLOR + " -fx-font-size: 15px; -fx-font-weight: bold;");
+            btn.setStyle(BUTTON_COLOR + " -fx-font-size: 15px; -fx-font-weight: bold;");
             btn.setMaxWidth(UIConstants.MENU_BTN_MAX_WIDTH.getValue());
             btn.setMaxHeight(UIConstants.MENU_BTN_MAX_HEIGHT.getValue());
             btn.setMinWidth(UIConstants.MENU_BTN_MIN_WIDTH.getValue());
@@ -97,13 +97,9 @@ public class MainAppView extends BorderPane {
         }
 
         grid.add(btn2048, 0, 0);
-        //btn2048.setStyle(BUTTON_COLOR);
         grid.add(btn15Game, 1, 0);
-        //btn15Game.setStyle(BUTTON_COLOR);
         grid.add(btnSudoku, 0, 1);
-        //btnSudoku.setStyle(BUTTON_COLOR);
         grid.add(btnLeaderboard, 1, 1);
-        //btnLeaderboard.setStyle(BUTTON_COLOR);
 
         final Label nameLabel = new Label("Nome Giocatore");
         nameLabel.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #333333;");
