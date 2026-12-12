@@ -13,9 +13,9 @@ repositories {
 // JavaFX per tutte le piattaforme, così il fat-jar parte su Windows, Linux e macOS
 val javaFxVersion = "25"
 val javaFxModules = listOf("base", "controls", "graphics")
-// sui Mac con chip Apple (M1, M2...) serve la versione "mac-aarch64" invece di "mac" (Intel)
-val macPlatform = if (System.getProperty("os.arch") == "aarch64") "mac-aarch64" else "mac"
-val supportedPlatforms = listOf("linux", macPlatform, "win")
+// una sola versione per Mac può stare nel jar: "mac-aarch64" (chip Apple), non "mac" (Intel)
+val supportedPlatforms = listOf("linux", "mac-aarch64", "win")
+
 dependencies {
     for (platform in supportedPlatforms) {
         for (module in javaFxModules) {
