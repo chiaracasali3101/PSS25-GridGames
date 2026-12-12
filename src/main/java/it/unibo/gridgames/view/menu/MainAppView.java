@@ -89,7 +89,7 @@ public class MainAppView extends BorderPane {
         final Button[] buttons = {btn2048, btn15Game, btnSudoku, btnLeaderboard};
 
         for (final Button btn : buttons) {
-            btn.setStyle(this.BUTTON_COLOR + " -fx-font-size: 15px; -fx-font-weight: bold;");
+            btn.setStyle(MainAppView.BUTTON_COLOR + " -fx-font-size: 15px; -fx-font-weight: bold;");
             btn.setMaxWidth(UIConstants.MENU_BTN_MAX_WIDTH.getValue());
             btn.setMaxHeight(UIConstants.MENU_BTN_MAX_HEIGHT.getValue());
             btn.setMinWidth(UIConstants.MENU_BTN_MIN_WIDTH.getValue());
