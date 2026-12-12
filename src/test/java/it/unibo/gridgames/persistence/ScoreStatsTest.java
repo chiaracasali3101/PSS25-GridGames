@@ -9,14 +9,12 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
+import it.unibo.gridgames.TestConstants;
 import it.unibo.gridgames.model.score.GameRecordImpl;
 import it.unibo.gridgames.model.score.GameType;
 import it.unibo.gridgames.model.score.ScoreStats;
 
 class ScoreStatsTest {
-
-    private static final double EXPECTED_AVERAGE = 1500.0;
-    private static final double ACTUAL = 0.001;
 
     @Test
     void testCalculateAverageWithEmptyList() {
@@ -37,6 +35,10 @@ class ScoreStatsTest {
         final Map<GameType, Double> averages = ScoreStats.calculateAverage(records);
 
         assertEquals(1, averages.size());
-        assertEquals(EXPECTED_AVERAGE, averages.get(GameType.SUDOKU), ACTUAL);
+        assertEquals(
+            TestConstants.EXPECTED_STATS_AVERAGE,
+            averages.get(GameType.SUDOKU),
+            TestConstants.DELTA
+        );
     }
 }

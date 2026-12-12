@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.Test;
 
+import it.unibo.gridgames.TestConstants;
 import it.unibo.gridgames.model.score.GameRecordImpl;
 import it.unibo.gridgames.model.score.GameType;
 
@@ -18,11 +19,6 @@ import it.unibo.gridgames.model.score.GameType;
  */
 class GameRecordTest {
 
-    private static final String PLAYER_NAME = "Alice";
-    private static final int SCORE = 100;
-    private static final int MOVES = 15;
-    private static final long DURATION = 60L;
-
     /**
      * Tests that all getter methods return the correct values set during initialization.
      */
@@ -30,14 +26,14 @@ class GameRecordTest {
     void testGetters() {
         final LocalDateTime now = LocalDateTime.now().withNano(0);
         final GameRecordImpl record = new GameRecordImpl(
-            PLAYER_NAME, SCORE, GameType.GAME_2048, MOVES, DURATION, now
+            TestConstants.PLAYER_NAME, TestConstants.SCORE, GameType.GAME_2048, TestConstants.MOVES, TestConstants.DURATION, now
         );
 
-        assertEquals(PLAYER_NAME, record.getPlayerName(), "Il nome del giocatore non corrisponde");
-        assertEquals(SCORE, record.getScore(), "Il punteggio non corrisponde");
+        assertEquals(TestConstants.PLAYER_NAME, record.getPlayerName(), "Il nome del giocatore non corrisponde");
+        assertEquals(TestConstants.SCORE, record.getScore(), "Il punteggio non corrisponde");
         assertEquals(GameType.GAME_2048, record.getGameType(), "Il gioco non corrisponde");
-        assertEquals(MOVES, record.getMoves(), "Il numero di mosse non corrisponde");
-        assertEquals(DURATION, record.getDurationSeconds(), "La durata non corrisponde");
+        assertEquals(TestConstants.MOVES, record.getMoves(), "Il numero di mosse non corrisponde");
+        assertEquals(TestConstants.DURATION, record.getDurationSeconds(), "La durata non corrisponde");
         assertEquals(now, record.getDateTime(), "La data non corrisponde");
     }
 
@@ -49,13 +45,13 @@ class GameRecordTest {
         final LocalDateTime now = LocalDateTime.now().withNano(0);
 
         final GameRecordImpl record1 = new GameRecordImpl(
-            PLAYER_NAME, SCORE, GameType.GAME_2048, MOVES, DURATION, now
+            TestConstants.PLAYER_NAME, TestConstants.SCORE, GameType.GAME_2048, TestConstants.MOVES, TestConstants.DURATION, now
         );
         final GameRecordImpl recordIdentical = new GameRecordImpl(
-            PLAYER_NAME, SCORE, GameType.GAME_2048, MOVES, DURATION, now
+            TestConstants.PLAYER_NAME, TestConstants.SCORE, GameType.GAME_2048, TestConstants.MOVES, TestConstants.DURATION, now
         );
         final GameRecordImpl recordDifferent = new GameRecordImpl(
-            "Bob", SCORE, GameType.GAME_2048, MOVES, DURATION, now
+            "Bob", TestConstants.SCORE, GameType.GAME_2048, TestConstants.MOVES, TestConstants.DURATION, now
         );
 
         assertEquals(record1, recordIdentical, "Record con stessi campi devono essere uguali");
@@ -73,14 +69,14 @@ class GameRecordTest {
     void testToString() {
         final LocalDateTime now = LocalDateTime.now().withNano(0);
         final GameRecordImpl record = new GameRecordImpl(
-            PLAYER_NAME, SCORE, GameType.GAME_2048, MOVES, DURATION, now
+            TestConstants.PLAYER_NAME, TestConstants.SCORE, GameType.GAME_2048, TestConstants.MOVES, TestConstants.DURATION, now
         );
 
         final String stringRepresentation = record.toString();
 
         assertNotNull(stringRepresentation, "La rappresentazione testuale non deve essere nulla");
-        assertTrue(stringRepresentation.contains(PLAYER_NAME), "La stringa deve contenere il nome del giocatore");
-        assertTrue(stringRepresentation.contains(String.valueOf(SCORE)), "La stringa deve contenere il punteggio");
+        assertTrue(stringRepresentation.contains(TestConstants.PLAYER_NAME), "La stringa deve contenere il nome del giocatore");
+        assertTrue(stringRepresentation.contains(String.valueOf(TestConstants.SCORE)), "La stringa deve contenere il punteggio");
     }
 
     /**
@@ -92,7 +88,11 @@ class GameRecordTest {
 
         assertThrows(
             IllegalArgumentException.class,
-            () -> new GameRecordImpl(null, SCORE, GameType.GAME_2048, MOVES, DURATION, now),
+            () -> new GameRecordImpl(null, 
+                TestConstants.SCORE, 
+                GameType.GAME_2048, 
+                TestConstants.MOVES, 
+                TestConstants.DURATION, now),
             "Deve lanciare IllegalArgumentException se il nome è nullo"
         );
     }

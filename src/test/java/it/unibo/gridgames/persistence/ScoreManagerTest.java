@@ -1,5 +1,6 @@
 package it.unibo.gridgames.persistence;
 
+import it.unibo.gridgames.TestConstants;
 import it.unibo.gridgames.model.score.GameRecordImpl;
 import it.unibo.gridgames.model.score.GameType;
 
@@ -21,28 +22,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * ScoreManagerTest
  */
 class ScoreManagerTest {
-
-    private static final String P1 = "Alice";
-    private static final String P2 = "Bob";
-    private static final String P3 = "Charlie";
-
-    private static final long DURATION_60 = 60L;
-    private static final long DURATION_120 = 120L;
-    private static final long DURATION_180 = 180L;
-
-    private static final int SCORE_20 = 20;
-    private static final int SCORE_100 = 100;
-    private static final int SCORE_200 = 200;
-    private static final int SCORE_300 = 300;
-
-    private static final int MOVES_10 = 10;
-    private static final int MOVES_20 = 20;
-    private static final int MOVES_30 = 30;
-
-    private static final double EXPECTED_AVERAGE = 200.0;
-    private static final double DELTA = 0.001;
-
-    private static final int EXPECTED_TOTAL_RECORDS = 3;
 
     @TempDir
     private Path tempDir;
@@ -77,9 +56,12 @@ class ScoreManagerTest {
     @Test
     void testGetNumberOfGamesPlayed() throws IOException {
         final LocalDateTime now = LocalDateTime.now().withNano(0);
-        final GameRecordImpl record1 = new GameRecordImpl(P1, 100, GameType.GAME_2048, 10, DURATION_60, now);
-        final GameRecordImpl record2 = new GameRecordImpl(P2, 200, GameType.SUDOKU, 20, DURATION_120, now);
-        final GameRecordImpl record3 = new GameRecordImpl(P3, 300, GameType.FIFTEEN, 0, DURATION_180, now);
+        final GameRecordImpl record1 = new GameRecordImpl(TestConstants.P1, 100, 
+            GameType.GAME_2048, 10, TestConstants.DURATION_60, now);
+        final GameRecordImpl record2 = new GameRecordImpl(TestConstants.P2, 200, 
+            GameType.SUDOKU, 20, TestConstants.DURATION_120, now);
+        final GameRecordImpl record3 = new GameRecordImpl(TestConstants.P3, 300, 
+            GameType.FIFTEEN, 0, TestConstants.DURATION_180, now);
 
         this.scoreManager.saveScore(record1);
         this.scoreManager.saveScore(record2);
@@ -98,9 +80,12 @@ class ScoreManagerTest {
     @Test
     void testGetTopScore() throws IOException {
         final LocalDateTime now = LocalDateTime.now().withNano(0);
-        final GameRecordImpl record1 = new GameRecordImpl(P1, 100, GameType.GAME_2048, 10, DURATION_60, now);
-        final GameRecordImpl record2 = new GameRecordImpl(P2, 200, GameType.SUDOKU, 20, DURATION_120, now);
-        final GameRecordImpl record3 = new GameRecordImpl(P3, 300, GameType.FIFTEEN, 30, DURATION_180, now);
+        final GameRecordImpl record1 = new GameRecordImpl(TestConstants.P1, 100, 
+            GameType.GAME_2048, 10, TestConstants.DURATION_60, now);
+        final GameRecordImpl record2 = new GameRecordImpl(TestConstants.P2, 200, 
+            GameType.SUDOKU, 20, TestConstants.DURATION_120, now);
+        final GameRecordImpl record3 = new GameRecordImpl(TestConstants.P3, 300, 
+            GameType.FIFTEEN, 30, TestConstants.DURATION_180, now);
 
         this.scoreManager.saveScore(record1);
         this.scoreManager.saveScore(record2);
@@ -122,24 +107,24 @@ class ScoreManagerTest {
     void testGetHighestScore() throws IOException {
     final LocalDateTime now = LocalDateTime.now().withNano(0);
     this.scoreManager.saveScore(new GameRecordImpl(
-        P1, SCORE_100, GameType.GAME_2048, 10, DURATION_60, now));
+        TestConstants.P1, TestConstants.SCORE_100, GameType.GAME_2048, 10, TestConstants.DURATION_60, now));
     this.scoreManager.saveScore(new GameRecordImpl(
-        P2, 
-        SCORE_300, 
+        TestConstants.P2, 
+        TestConstants.SCORE_300, 
         GameType.GAME_2048, 
-        SCORE_20, 
-        DURATION_120, now)); // BOB su GAME_2048
+        TestConstants.SCORE_20, 
+        TestConstants.DURATION_120, now)); // BOB su GAME_2048
     this.scoreManager.saveScore(new GameRecordImpl(
-        P3, 
-        SCORE_200, 
+        TestConstants.P3, 
+        TestConstants.SCORE_200, 
         GameType.FIFTEEN, 
-        SCORE_20,
-        DURATION_180, now));
+        TestConstants.SCORE_20,
+        TestConstants.DURATION_180, now));
 
     final GameRecordImpl highest = this.scoreManager.getHighestScore(GameType.GAME_2048);
     assertNotNull(highest, "Il punteggio più alto non dovrebbe essere null");
-    assertEquals(SCORE_300, highest.getScore());
-    assertEquals(P2, highest.getPlayerName());
+    assertEquals(TestConstants.SCORE_300, highest.getScore());
+    assertEquals(TestConstants.P2, highest.getPlayerName());
 }
 
     /**
@@ -150,14 +135,17 @@ class ScoreManagerTest {
     @Test 
     void testGetAverageScore() throws IOException {
         this.scoreManager.saveScore(new GameRecordImpl(
-            P1, SCORE_100, GameType.GAME_2048, 10, DURATION_60, LocalDateTime.now()));
+            TestConstants.P1, TestConstants.SCORE_100, 
+            GameType.GAME_2048, 10, TestConstants.DURATION_60, LocalDateTime.now()));
         this.scoreManager.saveScore(new GameRecordImpl(
-            P2, SCORE_200, GameType.GAME_2048, MOVES_20, DURATION_120, LocalDateTime.now()));
+            TestConstants.P2, TestConstants.SCORE_200, 
+            GameType.GAME_2048, TestConstants.MOVES_20, TestConstants.DURATION_120, LocalDateTime.now()));
         this.scoreManager.saveScore(new GameRecordImpl(
-            P3, SCORE_300, GameType.GAME_2048, MOVES_30, DURATION_180, LocalDateTime.now()));
+            TestConstants.P3, TestConstants.SCORE_300, 
+            GameType.GAME_2048, TestConstants.MOVES_30, TestConstants.DURATION_180, LocalDateTime.now()));
 
         final double actualAverage = this.scoreManager.getAverageScore(GameType.GAME_2048);
-        assertEquals(EXPECTED_AVERAGE, actualAverage, DELTA, "La media calcolata non è corretta");
+        assertEquals(TestConstants.EXPECTED_AVERAGE, actualAverage, TestConstants.DELTA, "La media calcolata non è corretta");
     }
 
     /**
@@ -168,14 +156,17 @@ class ScoreManagerTest {
     @Test 
     void testloadAllScores() throws IOException {
         this.scoreManager.saveScore(new GameRecordImpl(
-            P1, SCORE_100, GameType.GAME_2048, MOVES_10, DURATION_60, LocalDateTime.now()));
+            TestConstants.P1, TestConstants.SCORE_100, 
+            GameType.GAME_2048, TestConstants.MOVES_10, TestConstants.DURATION_60, LocalDateTime.now()));
         this.scoreManager.saveScore(new GameRecordImpl(
-            P2, SCORE_200, GameType.GAME_2048, MOVES_20, DURATION_120, LocalDateTime.now()));
+            TestConstants.P2, TestConstants.SCORE_200, 
+            GameType.GAME_2048, TestConstants.MOVES_20, TestConstants.DURATION_120, LocalDateTime.now()));
         this.scoreManager.saveScore(new GameRecordImpl(
-            P3, SCORE_300, GameType.GAME_2048, MOVES_30, DURATION_180, LocalDateTime.now()));
+            TestConstants.P3, TestConstants.SCORE_300, 
+            GameType.GAME_2048, TestConstants.MOVES_30, TestConstants.DURATION_180, LocalDateTime.now()));
 
         final List<GameRecordImpl> allScores = this.scoreManager.loadAllScores();
-        assertEquals(EXPECTED_TOTAL_RECORDS, allScores.size(), 
+        assertEquals(TestConstants.EXPECTED_TOTAL_RECORDS, allScores.size(), 
         "Il numero totale di record caricati non corrisponde a quello salvato");
     }
 }
