@@ -143,7 +143,7 @@ public final class SudokuView extends BorderPane {
             // i va da 1 a 9, l'array da 0 a 8: per questo i - 1
             numberButtons[i - 1] = number;
         }
-        BorderPane.setMargin(numbersBox, new Insets(UIConstants.GRID_SIZE.getValue()));
+        setMargin(numbersBox, new Insets(UIConstants.GRID_SIZE.getValue()));
         this.setBottom(numbersBox); // i numeri vanno nella zona in basso
     }
 
@@ -306,7 +306,7 @@ public final class SudokuView extends BorderPane {
 
         final VBox endBox = new VBox(UIConstants.GRID_SIZE.getValue(), titleLabel, textLabel, buttons);
         endBox.setAlignment(Pos.CENTER);
-        BorderPane.setMargin(endBox, new Insets(UIConstants.GRID_SIZE.getValue()));
+        setMargin(endBox, new Insets(UIConstants.GRID_SIZE.getValue()));
         this.setBottom(endBox);
     }
 
@@ -397,7 +397,7 @@ public final class SudokuView extends BorderPane {
         final Label text = new Label(RULES);
         text.setWrapText(true);
         text.setMaxWidth(RULES_WIDTH);
-        text.setMinHeight(Region.USE_PREF_SIZE);
+        text.setMinHeight(USE_PREF_SIZE);
         text.setStyle(RULES_STYLE);
         final Popup popup = new Popup();
         popup.getContent().add(new VBox(arrowBox, text));

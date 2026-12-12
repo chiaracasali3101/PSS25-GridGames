@@ -64,15 +64,15 @@ public final class LeaderboardView extends BorderPane {
             0,
             UIConstants.LIST_HORIZONTAL_MARGIN.getValue()
         ));
-        BorderPane.setAlignment(this.btnBack, Pos.CENTER_LEFT);
-        BorderPane.setAlignment(this.titleLabel, Pos.CENTER);
+        setAlignment(this.btnBack, Pos.CENTER_LEFT);
+        setAlignment(this.titleLabel, Pos.CENTER);
         headerBar.setLeft(this.btnBack);
         headerBar.setCenter(this.titleLabel);
         final VBox bottomBox = new VBox(this.statsLabel);
         bottomBox.setAlignment(Pos.CENTER);
         this.setBottom(bottomBox);
         this.setTop(topBox);
-        BorderPane.setMargin(this.scoreListView, new Insets(
+        setMargin(this.scoreListView, new Insets(
             UIConstants.LIST_VERTICAL_MARGIN.getValue(), 
             UIConstants.LIST_HORIZONTAL_MARGIN.getValue(), 
             UIConstants.LIST_HORIZONTAL_MARGIN.getValue(), 
@@ -119,7 +119,7 @@ public final class LeaderboardView extends BorderPane {
         final VBox centerBox = new VBox(
             UIConstants.TOP_BOX_SPACING.getValue(), this.averageLabel, this.scoreListView, this.scoreChart);
         VBox.setVgrow(this.scoreListView, Priority.ALWAYS);
-        BorderPane.setMargin(centerBox, new Insets(
+        setMargin(centerBox, new Insets(
             UIConstants.LIST_VERTICAL_MARGIN.getValue(),
             UIConstants.LIST_HORIZONTAL_MARGIN.getValue(),
             UIConstants.LIST_HORIZONTAL_MARGIN.getValue(),

@@ -44,8 +44,8 @@ public class MainAppView extends BorderPane {
      */
     public MainAppView() {
         final Label titleLabel = new Label("GridGames");
-        BorderPane.setAlignment(titleLabel, Pos.CENTER); // titolo in alto al centro
-        BorderPane.setMargin(titleLabel, new Insets(
+        setAlignment(titleLabel, Pos.CENTER); // titolo in alto al centro
+        setMargin(titleLabel, new Insets(
             UIConstants.MARGIN_TOP.getValue(), 
             0, 
             UIConstants.MARGIN_BOTTOM.getValue(), 

@@ -100,8 +100,7 @@ public final class Game2048ViewImpl extends BorderPane implements Game2048View {
         this.setCenter(this.panel);
         this.setBottom(createFooter());
         this.setFocusTraversable(true);
-        this.addEventFilter(KeyEvent.KEY_PRESSED,
-            new Game2048KeyHandler(direction -> this.directionListener.accept(direction)));
+        this.addEventFilter(KeyEvent.KEY_PRESSED, new Game2048KeyHandler(this::notifyDirection));
     }
 
     @Override
@@ -168,6 +167,11 @@ public final class Game2048ViewImpl extends BorderPane implements Game2048View {
         setRetryVisible(true);
     }
 
+    // il listener si legge a ogni tasto: il controller lo imposta dopo la creazione della vista
+    private void notifyDirection(final Direction direction) {
+        this.directionListener.accept(direction);
+    }
+
     // i due bottoni in basso hanno la stessa larghezza, l'altezza è già quella di "Indietro"
     private HBox createFooter() {
         this.newGameButton.setPrefWidth(FOOTER_BUTTON_WIDTH);
@@ -198,7 +202,7 @@ public final class Game2048ViewImpl extends BorderPane implements Game2048View {
         final Label text = new Label(RULES);
         text.setWrapText(true);
         text.setMaxWidth(RULES_WIDTH);
-        text.setMinHeight(Region.USE_PREF_SIZE);
+        text.setMinHeight(USE_PREF_SIZE);
         text.setStyle(RULES_STYLE);
         final Popup popup = new Popup();
         popup.getContent().add(new VBox(arrowBox, text));

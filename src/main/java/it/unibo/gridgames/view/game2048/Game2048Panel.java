@@ -6,7 +6,6 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.Region;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
@@ -47,7 +46,7 @@ public final class Game2048Panel extends GridPane {
         this.setHgap(GAP);
         this.setVgap(GAP);
         this.setPadding(new Insets(GAP));
-        this.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        this.setMaxSize(USE_PREF_SIZE, USE_PREF_SIZE);
         this.setStyle("-fx-background-color: #bbada0; -fx-background-radius: 6;");
         for (int row = 0; row < SIZE; row++) {
             for (int column = 0; column < SIZE; column++) {

@@ -255,7 +255,7 @@ public final class FifteenViewImpl extends BorderPane implements FifteenView {
         final Label text = new Label(RULES);
         text.setWrapText(true);
         text.setMaxWidth(RULES_WIDTH);
-        text.setMinHeight(Region.USE_PREF_SIZE);
+        text.setMinHeight(USE_PREF_SIZE);
         text.setStyle(RULES_STYLE);
         final Popup popup = new Popup();
         popup.getContent().add(new VBox(arrowBox, text));
