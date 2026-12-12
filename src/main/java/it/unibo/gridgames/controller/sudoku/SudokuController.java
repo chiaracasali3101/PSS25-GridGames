@@ -108,6 +108,8 @@ public final class SudokuController {
         this.sudokuView.showErrors(0);
         this.sudokuView.showMessage("");
         this.sudokuView.clearSelection();
+        // al posto del messaggio di fine partita tornano i numeri da 1 a 9
+        this.sudokuView.showNumbers();
 
         // copia i numeri della partita nella griglia, cella per cella
         for (int row = 0; row < Grid.SIZE; row++) {
@@ -157,7 +159,8 @@ public final class SudokuController {
             // numero giusto: lo scrive nella cella (arancione, perché non è fisso)
             this.sudokuView.showCell(row, col, value, false);
         } else {
-            // numero sbagliato: aggiorna il contatore degli errori
+            // numero sbagliato: la cella diventa rossa per un momento e si aggiorna il contatore
+            this.sudokuView.showWrongValue(row, col, value);
             this.sudokuView.showErrors(this.game.getErrors());
         }
 
@@ -166,8 +169,7 @@ public final class SudokuController {
             endGameWon();
         } else if (this.game.getStatus() == GameStatus.LOST) {
             this.timer.stop();
-            this.sudokuView.showMessage("Hai perso: " + SudokuGame.MAX_ERRORS + " errori");
-            // finestra di fine partita: nuova partita o menu
+            // fine partita sotto la griglia: nuova partita o menu
             this.sudokuView.showEndOfGame("Hai perso",
                     "Hai fatto " + SudokuGame.MAX_ERRORS + " errori.",
                     this::start, this.onBackToMenu);
@@ -179,7 +181,6 @@ public final class SudokuController {
         this.timer.stop();
         final long seconds = this.timer.getElapsed().toSeconds();
         this.sudokuView.showTime(seconds);
-        this.sudokuView.showMessage("Hai vinto!");
 
         // il punteggio dipende da difficoltà, tempo ed errori (vedi SudokuScore)
         final int score = SudokuScore.compute(this.game.getDifficulty(), seconds,
@@ -187,9 +188,9 @@ public final class SudokuController {
         // il nome non lo chiediamo più: usiamo quello scritto nel menu
         saveResult(score, this.game.getMoves(), seconds);
 
-        // finestra di fine partita con il punteggio: nuova partita o menu
+        // fine partita sotto la griglia, con il punteggio: nuova partita o menu
         this.sudokuView.showEndOfGame("Hai vinto!",
-                "Punteggio: " + score + " punti\nErrori: " + this.game.getErrors() + "/" + SudokuGame.MAX_ERRORS,
+                "Punteggio: " + score + " punti   Errori: " + this.game.getErrors() + "/" + SudokuGame.MAX_ERRORS,
                 this::start, this.onBackToMenu);
     }
 
@@ -202,7 +203,7 @@ public final class SudokuController {
                     LocalDateTime.now());
         } catch (final IllegalArgumentException e) {
             LOGGER.log(Level.FINE, "Player name refused", e);
-            this.sudokuView.showMessage("Hai vinto! Risultato non salvato: scrivi un nome valido nel menu");
+            this.sudokuView.showMessage("Risultato non salvato: scrivi un nome valido nel menu");
             return;
         }
 
