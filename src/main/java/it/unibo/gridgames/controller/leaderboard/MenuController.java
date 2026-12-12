@@ -54,7 +54,8 @@ public final class MenuController {
 
         //Sudoku: il pulsante apre la schermata delle difficoltà
         final SudokuController sudokuController =
-            new SudokuController(this.scene, this.scoreManager, () -> this.scene.setRoot(this.view));
+            new SudokuController(this.scene, this.scoreManager, this.view::getPlayerName,
+                () -> this.scene.setRoot(this.view));
         this.view.setOnSudokuSelected(sudokuController::start);
 
         //2048: il pulsante apre la schermata di gioco

@@ -3,6 +3,7 @@ package it.unibo.gridgames.controller.sudoku;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.Objects;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -40,6 +41,10 @@ public final class SudokuController {
     private final SudokuView sudokuView = new SudokuView();
     // il gestore dei punteggi di Chiara, per salvare i risultati
     private final ScoreManager scoreManager;
+    // dà il nome del giocatore scritto nel menu (lo leggiamo a fine partita)
+    private final Supplier<String> playerName;
+    // l'azione che riporta al menu principale (usata anche a fine partita)
+    private final Runnable onBackToMenu;
     // il cronometro comune di Martina, misura la durata della partita
     private final GameTimer timer = new GameTimerImpl();
     // la partita in corso: non è final perché ogni nuova partita la sostituisce
@@ -50,12 +55,16 @@ public final class SudokuController {
      *
      * @param scene        the application scene
      * @param scoreManager the score persistence manager
+     * @param playerName   gives the name of the current player, read at the end of each match
      * @param onBackToMenu the action that shows the main menu again
      */
-    public SudokuController(final Scene scene, final ScoreManager scoreManager, final Runnable onBackToMenu) {
+    public SudokuController(final Scene scene, final ScoreManager scoreManager,
+            final Supplier<String> playerName, final Runnable onBackToMenu) {
         // requireNonNull: se qualcuno passa null, il programma si ferma subito con un messaggio chiaro
         this.scene = Objects.requireNonNull(scene, "Scene cannot be null");
         this.scoreManager = Objects.requireNonNull(scoreManager, "ScoreManager cannot be null");
+        this.playerName = Objects.requireNonNull(playerName, "playerName cannot be null");
+        this.onBackToMenu = Objects.requireNonNull(onBackToMenu, "onBackToMenu cannot be null");
 
         // schermata difficoltà: "Indietro" torna al menu, una difficoltà fa partire il gioco
         this.difficultyView.setOnBackSelected(onBackToMenu);
@@ -158,6 +167,10 @@ public final class SudokuController {
         } else if (this.game.getStatus() == GameStatus.LOST) {
             this.timer.stop();
             this.sudokuView.showMessage("Hai perso: " + SudokuGame.MAX_ERRORS + " errori");
+            // finestra di fine partita: nuova partita o menu
+            this.sudokuView.showEndOfGame("Hai perso",
+                    "Hai fatto " + SudokuGame.MAX_ERRORS + " errori.",
+                    this::start, this.onBackToMenu);
         }
     }
 
@@ -171,26 +184,25 @@ public final class SudokuController {
         // il punteggio dipende da difficoltà, tempo ed errori (vedi SudokuScore)
         final int score = SudokuScore.compute(this.game.getDifficulty(), seconds,
                 this.game.getErrors(), this.game.getStatus());
-        // punteggio e mosse li fissiamo adesso, prima di chiedere il nome
-        askPlayerName(score, this.game.getMoves(), seconds);
-    }
+        // il nome non lo chiediamo più: usiamo quello scritto nel menu
+        saveResult(score, this.game.getMoves(), seconds);
 
-    // chiede il nome al giocatore e poi salva il risultato
-    private void askPlayerName(final int score, final int moves, final long seconds) {
-        this.sudokuView.askPlayerName(name -> saveResult(name, score, moves, seconds));
+        // finestra di fine partita con il punteggio: nuova partita o menu
+        this.sudokuView.showEndOfGame("Hai vinto!",
+                "Punteggio: " + score + " punti\nErrori: " + this.game.getErrors() + "/" + SudokuGame.MAX_ERRORS,
+                this::start, this.onBackToMenu);
     }
 
     // salva il risultato nella classifica, usando lo ScoreManager di Chiara
-    private void saveResult(final String name, final int score, final int moves, final long seconds) {
+    private void saveResult(final int score, final int moves, final long seconds) {
         final GameRecordImpl record;
         // GameRecordImpl rifiuta un nome vuoto o con la virgola (IllegalArgumentException)
         try {
-            record = new GameRecordImpl(name, score, GameType.SUDOKU, moves, seconds, LocalDateTime.now());
+            record = new GameRecordImpl(this.playerName.get(), score, GameType.SUDOKU, moves, seconds,
+                    LocalDateTime.now());
         } catch (final IllegalArgumentException e) {
             LOGGER.log(Level.FINE, "Player name refused", e);
-            this.sudokuView.showMessage("Nome non valido: non vuoto e senza virgole");
-            // nome non valido: lo richiediamo
-            askPlayerName(score, moves, seconds);
+            this.sudokuView.showMessage("Hai vinto! Risultato non salvato: scrivi un nome valido nel menu");
             return;
         }
 
